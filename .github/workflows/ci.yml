@@ -308,7 +308,7 @@
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Install the pinned test executor"
-        "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39"
+        "uses": "taiki-e/install-action@fe3acb53a98b62c772db35de75ce0e4595e7ca8c"
         "with":
           "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}"
           "checksum": "true"
