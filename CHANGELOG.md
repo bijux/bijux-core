@@ -18,8 +18,10 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ### Changed
 
+- Raise the minimum supported Rust version to 1.88 and qualify sha2 0.11
+  while preserving hexadecimal digest representations ([#214](https://github.com/bijux/bijux-core/pull/214)).
 - Qualify Croner 5, nix 0.32 and current compatible Rust dependency updates on
-  the Rust 1.86 baseline ([#214](https://github.com/bijux/bijux-core/pull/214)).
+  the Rust 1.88 baseline ([#214](https://github.com/bijux/bijux-core/pull/214)).
 - Raise the supported documentation dependency minimums for MkDocs Material,
   the revision-date plugin and Pymdown Extensions ([#214](https://github.com/bijux/bijux-core/pull/214)).
 

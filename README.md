@@ -298,7 +298,7 @@ The source checkout declares its development requirements directly:
 
 | Requirement | Authority | Used for |
 | --- | --- | --- |
-| Rust `1.86.0` with `rustfmt` and Clippy | `rust-toolchain.toml`, consistent with the workspace `rust-version` | Rust builds, tests, lint, docs.rs-compatible API checks, and native Python builds |
+| Rust `1.88.0` with `rustfmt` and Clippy | `rust-toolchain.toml`, consistent with the workspace `rust-version` | Rust builds, tests, lint, docs.rs-compatible API checks, and native Python builds |
 | CPython 3.11 or newer | `crates/bijux-cli-python/pyproject.toml` | Python distribution, bridge, lint, and tests |
 | repository-managed Python environment | `make bootstrap` under `artifacts/python/` | reproducible local Python and documentation tools |
 | optional Docker, Podman, SLURM, or Kubernetes access | owning DAG backend guide | backend-specific execution only |

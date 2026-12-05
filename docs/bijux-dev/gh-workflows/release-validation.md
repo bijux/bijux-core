@@ -29,7 +29,7 @@ for this export. All workers authenticate the same candidate before execution.
 ## Bounded verification
 
 Every job has a five-minute timeout, with a three-minute execution target. Rust
-`1.86.0`, Python 3.11 and Ubuntu 24.04 remain the admitted hosted environment.
+`1.88.0`, Python 3.11 and Ubuntu 24.04 remain the admitted hosted environment.
 
 | Responsibility | Work |
 | --- | --- |

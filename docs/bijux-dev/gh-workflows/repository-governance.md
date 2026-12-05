@@ -43,7 +43,7 @@ for the same ref so that the visible result belongs to the latest commit.
 Every matrix lane:
 
 - checks out the same commit;
-- uses Rust `1.86.0`;
+- uses Rust `1.88.0`;
 - restores the shared Rust build cache;
 - has a lane-specific timeout;
 - is blocking at the GitHub job level.

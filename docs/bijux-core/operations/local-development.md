@@ -49,7 +49,7 @@ cargo check --workspace --all-targets --locked
 make docs-check
 ```
 
-Local runs should use the pinned Rust `1.86.0` toolchain from
+Local runs should use the pinned Rust `1.88.0` toolchain from
 `rust-toolchain.toml`. That aligns with the source contract and
 repository-owned validation workflows. Synchronized generic CI and release
 configuration must be audited separately; the

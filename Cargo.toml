@@ -20,7 +20,7 @@ repository = "https://github.com/bijux/bijux-core"
 homepage = "https://github.com/bijux/bijux-core"
 documentation = "https://github.com/bijux/bijux-core"
 authors = ["Bijan Mousavi <bijan@bijux.io>"]
-rust-version = "1.86"
+rust-version = "1.88"
 
 [workspace.dependencies]
 anyhow = "1.0.100"
@@ -36,7 +36,7 @@ thiserror = "2.0.17"
 tempfile = "3.23.0"
 clap = { version = "4.5.51", features = ["derive"] }
 clap_complete = "4.6.5"
-sha2 = "0.10.9"
+sha2 = "0.11.3"
 ctrlc = "3.5.1"
 hex = "0.4.3"
 tar = "0.4.46"

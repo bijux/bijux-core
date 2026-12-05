@@ -58,7 +58,7 @@ pub fn content_identity_for_file(
     }
     let mut hasher = Sha256::new();
     hasher.update(bytes);
-    let hash = format!("{:x}", hasher.finalize());
+    let hash = hex::encode(hasher.finalize());
     Ok(ArtifactContentIdentityV1 {
         artifact_path: path.to_string(),
         artifact_kind: "file".to_string(),
@@ -86,7 +86,7 @@ pub fn content_identity_for_directory(
         .join("\n");
     let mut hasher = Sha256::new();
     hasher.update(material.as_bytes());
-    let hash = format!("{:x}", hasher.finalize());
+    let hash = hex::encode(hasher.finalize());
     Ok(ArtifactContentIdentityV1 {
         artifact_path: path.to_string(),
         artifact_kind: "directory".to_string(),
@@ -202,7 +202,7 @@ pub fn build_explainable_cache_key(
 
     let mut hasher = Sha256::new();
     hasher.update(canonical_material.as_bytes());
-    let cache_key = format!("{:x}", hasher.finalize());
+    let cache_key = hex::encode(hasher.finalize());
 
     Ok(CacheKeyExplainV1 { cache_key, canonical_material, factors })
 }
@@ -560,7 +560,7 @@ pub fn verify_bundle_proofs(
     );
     let mut hasher = Sha256::new();
     hasher.update(canonical.as_bytes());
-    let bundle_hash = format!("{:x}", hasher.finalize());
+    let bundle_hash = hex::encode(hasher.finalize());
     BundleVerificationReportV1 { bundle_hash, verified: failed_fields.is_empty(), failed_fields }
 }
 

@@ -130,7 +130,7 @@ pub fn validate_remote_execution_workspace(
 pub fn remote_input_artifact_digest_matches(artifact: &RemoteInputArtifact) -> bool {
     let mut hasher = Sha256::new();
     hasher.update(&artifact.bytes);
-    let digest = format!("{:x}", hasher.finalize());
+    let digest = hex::encode(hasher.finalize());
     digest == artifact.sha256
 }
 
