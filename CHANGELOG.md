@@ -19,9 +19,9 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 ### Changed
 
 - Qualify Croner 5, nix 0.32 and current compatible Rust dependency updates on
-  the Rust 1.86 baseline.
+  the Rust 1.86 baseline ([#214](https://github.com/bijux/bijux-core/pull/214)).
 - Raise the supported documentation dependency minimums for MkDocs Material,
-  the revision-date plugin and Pymdown Extensions.
+  the revision-date plugin and Pymdown Extensions ([#214](https://github.com/bijux/bijux-core/pull/214)).
 
 - Adopt accepted shared workflow actions: Taiki installer 2.90.3, Ruby setup
   1.338.0 and GitHub release action 3.0.4. Consolidate their dependency proposals
@@ -68,7 +68,8 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ### Security
 
-- Update URL parsing and rustix to address RUSTSEC-2026-0592 and RUSTSEC-2026-0486.
+- Update URL parsing and rustix to address RUSTSEC-2026-0592 and RUSTSEC-2026-0486
+  ([#214](https://github.com/bijux/bijux-core/pull/214)).
 
 - Resolve three QUIC denial-of-service advisories by locking `quinn-proto` to
   `0.11.19` and `quinn-udp` to `0.5.16`
