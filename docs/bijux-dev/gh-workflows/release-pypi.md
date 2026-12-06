@@ -19,7 +19,7 @@ Release publication independently for the same immutable stable tag.
 The resolve job combines workflow inputs, `.github/release.env`, repository
 variables, and workflow defaults. For this repository the configured mode is
 `maturin`, publication planning is delegated to
-`make gh-release-plan-pypi`, and the release Rust toolchain is `1.86.0`.
+`make gh-release-plan-pypi`, and the release Rust toolchain is `1.88.0`.
 
 The plan accepts only a stable `vMAJOR.MINOR.PATCH` tag that points at the
 candidate commit. It probes `bijux-cli` on PyPI and returns a no-op when that

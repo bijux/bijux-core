@@ -18,6 +18,17 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ### Changed
 
+- Adopt shared workflow action pins and the Rust 1.88 release toolchain from
+  bijux-std GitHub `main` at `2f0d96ccaf8d00dc3683f02c7f36c25b5a37a2b6`,
+  retaining the separately accepted documentation source
+  ([#214](https://github.com/bijux/bijux-core/pull/214)).
+- Raise the minimum supported Rust version to 1.88 and qualify sha2 0.11
+  while preserving hexadecimal digest representations ([#214](https://github.com/bijux/bijux-core/pull/214)).
+- Qualify Croner 5, nix 0.32 and current compatible Rust dependency updates on
+  the Rust 1.88 baseline ([#214](https://github.com/bijux/bijux-core/pull/214)).
+- Raise the supported documentation dependency minimums for MkDocs Material,
+  the revision-date plugin and Pymdown Extensions ([#214](https://github.com/bijux/bijux-core/pull/214)).
+
 - Adopt accepted shared workflow actions: Taiki installer 2.90.3, Ruby setup
   1.338.0 and GitHub release action 3.0.4. Consolidate their dependency proposals
   through upstream-owned configuration and verified generated projections
@@ -62,6 +73,9 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 - Adopt trusted manual publication admission and accepted shared documentation policy ([#145](https://github.com/bijux/bijux-core/pull/145)).
 
 ### Security
+
+- Update URL parsing and rustix to address RUSTSEC-2026-0592 and RUSTSEC-2026-0486
+  ([#214](https://github.com/bijux/bijux-core/pull/214)).
 
 - Resolve three QUIC denial-of-service advisories by locking `quinn-proto` to
   `0.11.19` and `quinn-udp` to `0.5.16`

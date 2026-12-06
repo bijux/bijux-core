@@ -19,7 +19,7 @@
   "PIP_DISABLE_PIP_VERSION_CHECK": 1
   "PYTHONUNBUFFERED": 1
   "BIJUXCLI_API_GUARD": 1
-  "RUST_TOOLCHAIN_VERSION": "1.86.0"
+  "RUST_TOOLCHAIN_VERSION": "1.88.0"
 "jobs":
   "fmt":
     "name": "${{ (github.event.pull_request.user.login == 'dependabot[bot]' || (github.event.pull_request.user.login == 'github-actions[bot]' && github.event.pull_request.head.ref == 'automation/dependency-lock-refresh')) && 'unverified dependency / ' || '' }}format"
@@ -308,7 +308,7 @@
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Install the pinned test executor"
-        "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39"
+        "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a"
         "with":
           "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}"
           "checksum": "true"

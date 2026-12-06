@@ -18,9 +18,9 @@ misreported as CI parity.
 
 | Concern | Authority | Current requirement |
 | --- | --- | --- |
-| Rust compiler | `rust-toolchain.toml` | `1.86.0`, minimal profile |
+| Rust compiler | `rust-toolchain.toml` | `1.88.0`, minimal profile |
 | Rust components | `rust-toolchain.toml` | `clippy`, `rustfmt` |
-| package MSRV | workspace `Cargo.toml` | `1.86` |
+| package MSRV | workspace `Cargo.toml` | `1.88` |
 | Python | `crates/bijux-cli-python/pyproject.toml` | CPython 3.11 or newer |
 | Python environment | `makes/_internal.mk` | `artifacts/python/.venv` |
 | Python dependencies | `PYTHON_EDITABLE_SPEC` in `makes/_internal.mk` | editable package with test, lint, security, docs, and build extras |
@@ -33,7 +33,7 @@ the result instead of relying on the shell’s default toolchain:
 ```bash
 rustc --version
 cargo --version
-rustup component list --installed --toolchain 1.86.0
+rustup component list --installed --toolchain 1.88.0
 ```
 
 ## System Prerequisites
@@ -116,14 +116,14 @@ The source checkout currently has more than one hosted toolchain declaration:
 
 | Surface | Declared Rust |
 | --- | --- |
-| source toolchain and MSRV | `1.86.0` / `1.86` |
-| repository governance workflow | `1.86.0` |
-| release-validation workflow | `1.86.0` |
-| docs deployment configuration | `1.86.0` |
-| synchronized generic CI workflow | `1.86.0` |
-| synchronized release environment | `1.86.0` |
+| source toolchain and MSRV | `1.88.0` / `1.88` |
+| repository governance workflow | `1.88.0` |
+| release-validation workflow | `1.88.0` |
+| docs deployment configuration | `1.88.0` |
+| synchronized generic CI workflow | `1.88.0` |
+| synchronized release environment | `1.88.0` |
 
-These hosted declarations align with the source contract at Rust 1.86.0.
+These hosted declarations align with the source contract at Rust 1.88.0.
 Alignment prevents CI and publication jobs from validating the repository with
 a compiler below the workspace MSRV, but a local result still does not
 establish hosted parity unless the operating system, installed tools, and

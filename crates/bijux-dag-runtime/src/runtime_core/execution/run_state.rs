@@ -377,7 +377,7 @@ pub fn verify_post_run_state_consistency(
     causal_failure_count: usize,
 ) -> StateConsistencyReport {
     let mut violations = Vec::new();
-    if run_state == RunState::Cancelled && !node_states.iter().any(|s| *s == NodeState::Cancelled) {
+    if run_state == RunState::Cancelled && !node_states.contains(&NodeState::Cancelled) {
         violations.push("cancelled run has no cancelled nodes".to_string());
     }
     if run_state == RunState::Failed && causal_failure_count == 0 {

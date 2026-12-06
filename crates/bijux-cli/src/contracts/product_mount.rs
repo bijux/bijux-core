@@ -651,10 +651,9 @@ pub fn known_bijux_tool(namespace: &str) -> Option<&'static KnownBijuxTool> {
 #[must_use]
 pub fn known_bijux_tool_by_query(query: &str) -> Option<&'static KnownBijuxTool> {
     let normalized = Namespace::normalize(query);
-    known_bijux_tools().iter().find(|tool| {
-        tool.namespace == normalized
-            || tool.aliases.iter().any(|alias| *alias == normalized.as_str())
-    })
+    known_bijux_tools()
+        .iter()
+        .find(|tool| tool.namespace == normalized || tool.aliases.contains(&normalized.as_str()))
 }
 
 /// Resolve the canonical official app namespace for a query.

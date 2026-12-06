@@ -20,7 +20,7 @@ Do not build from source and then invoke an unrelated `bijux-dag` found on
 
 ## Toolchain Requirements
 
-The workspace pins Rust `1.86.0` with `rustfmt` and `clippy` in
+The workspace pins Rust `1.88.0` with `rustfmt` and `clippy` in
 `rust-toolchain.toml`. Cargo output is redirected to
 `artifacts/rust/target/` by repository configuration.
 

@@ -3067,7 +3067,7 @@ fn deterministic_schedule_run_id(schedule_id: &str, dedupe_key: &str) -> String 
             .to_string();
     let slug = if slug.is_empty() { "schedule".to_string() } else { slug };
     let digest = Sha256::digest(dedupe_key.as_bytes());
-    let checksum = format!("{:x}", digest);
+    let checksum = hex::encode(digest);
     format!("sched-{slug}-{}", &checksum[..12])
 }
 

@@ -33,7 +33,7 @@ build that cannot deploy.
 | `BIJUX_DOCS_INSTALL_COMMAND` | `make gh-docs-install` | install and report the docs toolchain |
 | `BIJUX_DOCS_BUILD_COMMAND` | `make docs-artifact-pages docs-artifact-pages-check docs-check` | generate artifact pages and run the strict documentation gate |
 | `BIJUX_DOCS_SITE_DIR` | `artifacts/docs/site` | identify the Pages bundle |
-| `BIJUX_DOCS_RUST_TOOLCHAIN` | `1.86.0` | match `rust-toolchain.toml` |
+| `BIJUX_DOCS_RUST_TOOLCHAIN` | `1.88.0` | match `rust-toolchain.toml` |
 
 Repository or organization variables may supply configuration, but a non-empty
 repository env value takes precedence. The workflow discovers fallback Make

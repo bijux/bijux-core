@@ -333,7 +333,7 @@ fn planner_fingerprint(
     let payload = serde_json::to_vec(&(nodes, edges, ordering))
         .map_err(|e| PlannerError::Fingerprint(e.to_string()))?;
     hasher.update(payload);
-    Ok(format!("{:x}", hasher.finalize()))
+    Ok(hex::encode(hasher.finalize()))
 }
 
 fn execution_fingerprint(
@@ -367,7 +367,7 @@ fn execution_fingerprint(
     ))
     .map_err(|e| PlannerError::Fingerprint(e.to_string()))?;
     hasher.update(payload);
-    Ok(format!("{:x}", hasher.finalize()))
+    Ok(hex::encode(hasher.finalize()))
 }
 
 fn evidence_fingerprint(
@@ -410,7 +410,7 @@ fn evidence_fingerprint(
     ))
     .map_err(|e| PlannerError::Fingerprint(e.to_string()))?;
     hasher.update(payload);
-    Ok(format!("{:x}", hasher.finalize()))
+    Ok(hex::encode(hasher.finalize()))
 }
 
 fn execution_identity_nodes(
