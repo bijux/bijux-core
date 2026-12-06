@@ -256,9 +256,7 @@ fn cache_corruption_fixtures_are_classified_by_verify_and_explain() {
         };
         assert!(
             taxonomy.iter().any(|entry| {
-                entry
-                    .as_str()
-                    .is_some_and(|label| expected_labels.iter().any(|expected| label == *expected))
+                entry.as_str().is_some_and(|label| expected_labels.contains(&label))
             }),
             "taxonomy {:?} missing expected labels {:?} for fixture {}",
             taxonomy,

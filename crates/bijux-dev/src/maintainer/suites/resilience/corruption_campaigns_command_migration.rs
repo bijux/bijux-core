@@ -188,7 +188,7 @@ pub(super) fn run(workspace_root: &Path, contract_id: &str) -> Option<Value> {
             ];
             let config_closure = if config_statuses.iter().all(|item| *item == "complete") {
                 "complete"
-            } else if config_statuses.iter().any(|item| *item == "partial") {
+            } else if config_statuses.contains(&"partial") {
                 "partial"
             } else {
                 "evolving"
@@ -379,7 +379,7 @@ pub(super) fn run(workspace_root: &Path, contract_id: &str) -> Option<Value> {
                 if parts[0] == "cli" {
                     return "cli";
                 }
-                if parts.iter().any(|p| *p == "repl") {
+                if parts.contains(&"repl") {
                     return "repl";
                 }
                 "root"
