@@ -21,7 +21,7 @@
       "source": "bijux-docs/assets/javascripts/material-search.276df314ce6f8caef505d97be62d859022c7f5314a2411702d19775b093a2f83.js"
     },
     "docs/assets/javascripts/mermaid-init.js": {
-      "sha256": "cfb51a5f8b3e956a5feec53d811af1d585fe2af033b243ef67a5417dc69ed64f",
+      "sha256": "fac45f9ba1e987ddc324e075851f1d03e983d3d28c646527d716db0611c7030d",
       "source": "bijux-docs/scripts/mermaid-init.js"
     },
     "docs/assets/javascripts/navigation-sync.js": {
@@ -61,15 +61,15 @@
       "source": "bijux-docs/scripts/viewport-profile.js"
     },
     "docs/assets/javascripts/vendor/THIRD-PARTY-LICENSES.txt": {
-      "sha256": "b1a1c2ec5b21441701338b87c192c9afad3b932725590c7bf03f0534c7f29189",
+      "sha256": "fcd341e5ceac7e9f12cafb030c4651f8c8a64fc8a73db4406f6dfc17447cfd27",
       "source": "bijux-docs/assets/javascripts/vendor/THIRD-PARTY-LICENSES.txt"
     },
     "docs/assets/javascripts/vendor/mermaid-11.17.2.min.js": {
-      "sha256": "396652af2e260036351dd21ab7151a6f1817b87528720eb83c88f9d1cde2d8ec",
+      "sha256": "69c7b3d1562f7e80fb924b50039b912b0cb9c470b52478323072538b8b8a176f",
       "source": "bijux-docs/assets/javascripts/vendor/mermaid-11.17.2.min.js"
     },
     "docs/assets/javascripts/vendor/mermaid-11.17.2.min.js.LEGAL.txt": {
-      "sha256": "45565431e698aca64d6ff1ebc56d923254046116099248f7978498b9029cd6a4",
+      "sha256": "aee603170b983fcb6100db057d7c5a7d81b6a908086498676ca38e427baedcff",
       "source": "bijux-docs/assets/javascripts/vendor/mermaid-11.17.2.min.js.LEGAL.txt"
     },
     "docs/assets/site-icons/apple-touch-icon-precomposed.png": {
@@ -101,7 +101,7 @@
       "source": "bijux-docs/styles/03-header.css"
     },
     "docs/assets/styles/04-nav.css": {
-      "sha256": "98a3f4a0fef99cad9c044f2822459d20994801146bed359cacac87245810d1f6",
+      "sha256": "a7d54e2a68c933ac431da6b20282269124a99eccf18c75c7dbbec4fcac47075f",
       "source": "bijux-docs/styles/04-nav.css"
     },
     "docs/assets/styles/05-content.css": {
@@ -177,6 +177,6 @@
   "source": {
     "mode": "accepted-github",
     "origin": "https://github.com/bijux/bijux-std.git",
-    "sha": "4e179df9b665edcb00f68bdfb5907b4ff2021e2d"
+    "sha": "2f0d96ccaf8d00dc3683f02c7f36c25b5a37a2b6"
   }
 }
