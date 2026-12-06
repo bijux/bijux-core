@@ -18,6 +18,10 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ### Changed
 
+- Adopt shared workflow action pins and the Rust 1.88 release toolchain from
+  bijux-std GitHub `main` at `2f0d96ccaf8d00dc3683f02c7f36c25b5a37a2b6`,
+  retaining the separately accepted documentation source
+  ([#214](https://github.com/bijux/bijux-core/pull/214)).
 - Raise the minimum supported Rust version to 1.88 and qualify sha2 0.11
   while preserving hexadecimal digest representations ([#214](https://github.com/bijux/bijux-core/pull/214)).
 - Qualify Croner 5, nix 0.32 and current compatible Rust dependency updates on
