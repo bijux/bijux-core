@@ -964,7 +964,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1022,25 +1022,26 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
                   }
                 },
                 {
-                  "uses": "actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad",
+                  "uses": "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "distribution": "temurin",
-                    "java-version": 17
+                    "java-version": 17,
+                    "problem-matcher": true
                   }
                 },
                 {
@@ -1080,7 +1081,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1158,7 +1159,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1268,7 +1269,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1324,7 +1325,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -1333,7 +1334,7 @@
                 {
                   "name": "Build and install the distribution family",
                   "shell": "bash",
-                  "run": "set -euo pipefail\nexport PYTHONDONTWRITEBYTECODE=1\nexport UV_CACHE_DIR=\"${RUNNER_TEMP}/bijux-installed-family-uv-cache\"\nfamily_dir=\"artifacts/installed-family/${RUNNER_OS}/py${{ matrix.python-version }}\"\nwheel_dir=\"${family_dir}/wheels\"\nvenv_dir=\"${family_dir}/venv\"\nuv build --all-packages --wheel --out-dir \"${wheel_dir}\"\ntest \"$(find \"${wheel_dir}\" -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')\" = 13\nuv venv \"${venv_dir}\" --python \"${{ matrix.python-version }}\" --clear\nuv pip install --python \"${venv_dir}/bin/python\" \"${wheel_dir}\"/*.whl\nuv pip check --python \"${venv_dir}/bin/python\"\n\"${venv_dir}/bin/python\" -I - <<'PY'\nimport importlib\nimport importlib.metadata as metadata\n\ndistributions = (\n    \"agentic-flows\",\n    \"bijux-agent\",\n    \"bijux-canon\",\n    \"bijux-canon-agent\",\n    \"bijux-canon-dev\",\n    \"bijux-canon-index\",\n    \"bijux-canon-ingest\",\n    \"bijux-canon-reason\",\n    \"bijux-canon-repository\",\n    \"bijux-canon-runtime\",\n    \"bijux-rag\",\n    \"bijux-rar\",\n    \"bijux-vex\",\n)\nmodules = (\n    \"agentic_flows\",\n    \"bijux_agent\",\n    \"bijux_canon\",\n    \"bijux_canon_agent\",\n    \"bijux_canon_dev\",\n    \"bijux_canon_index\",\n    \"bijux_canon_ingest\",\n    \"bijux_canon_reason\",\n    \"bijux_canon_runtime\",\n    \"bijux_rag\",\n    \"bijux_rar\",\n    \"bijux_vex\",\n)\nloaded = [importlib.import_module(name) for name in modules]\nassert all(\"site-packages\" in str(module.__file__) for module in loaded)\nversions = {name: metadata.version(name) for name in distributions}\nassert len(set(versions.values())) == 1\nPY\n\"${venv_dir}/bin/bijux\" --version\n"
+                  "run": "set -euo pipefail\nexport PYTHONDONTWRITEBYTECODE=1\nexport UV_CACHE_DIR=\"${RUNNER_TEMP}/bijux-installed-family-uv-cache\"\nfamily_dir=\"artifacts/installed-family/${RUNNER_OS}/py${{ matrix.python-version }}\"\nwheel_dir=\"${family_dir}/wheels\"\nvenv_dir=\"${family_dir}/venv\"\nuv build --all-packages --wheel --out-dir \"${wheel_dir}\"\ntest \"$(find \"${wheel_dir}\" -maxdepth 1 -name '*.whl' | wc -l | tr -d ' ')\" = 12\nuv venv \"${venv_dir}\" --python \"${{ matrix.python-version }}\" --clear\nuv pip install --python \"${venv_dir}/bin/python\" \"${wheel_dir}\"/*.whl\nuv pip check --python \"${venv_dir}/bin/python\"\n\"${venv_dir}/bin/python\" -I - <<'PY'\nimport importlib\nimport importlib.metadata as metadata\n\ndistributions = (\n    \"agentic-flows\",\n    \"bijux-agent\",\n    \"bijux-canon\",\n    \"bijux-canon-agent\",\n    \"bijux-canon-dev\",\n    \"bijux-canon-index\",\n    \"bijux-canon-ingest\",\n    \"bijux-canon-reason\",\n    \"bijux-canon-runtime\",\n    \"bijux-rag\",\n    \"bijux-rar\",\n    \"bijux-vex\",\n)\nmodules = (\n    \"agentic_flows\",\n    \"bijux_agent\",\n    \"bijux_canon\",\n    \"bijux_canon_agent\",\n    \"bijux_canon_dev\",\n    \"bijux_canon_index\",\n    \"bijux_canon_ingest\",\n    \"bijux_canon_reason\",\n    \"bijux_canon_runtime\",\n    \"bijux_rag\",\n    \"bijux_rar\",\n    \"bijux_vex\",\n)\nloaded = [importlib.import_module(name) for name in modules]\nassert all(\"site-packages\" in str(module.__file__) for module in loaded)\nversions = {name: metadata.version(name) for name in distributions}\nassert len(set(versions.values())) == 1\nPY\n\"${venv_dir}/bin/bijux\" --version\n"
                 },
                 {
                   "name": "Upload installed-family artifacts",
@@ -1442,7 +1443,7 @@
         {
           "key": "BIJUX_RELEASE_RUST_TOOLCHAIN",
           "type": "string",
-          "value": "1.86.0"
+          "value": "1.88.0"
         },
         {
           "key": "BIJUX_RELEASE_BUILD_MATRIX_JSON",
@@ -1489,7 +1490,7 @@
         {
           "key": "BIJUX_CRATES_RELEASE_RUST_TOOLCHAIN",
           "type": "string",
-          "value": "1.86.0"
+          "value": "1.88.0"
         },
         {
           "key": "BIJUX_CRATES_RELEASE_VERIFY_TOKEN_COMMAND",
@@ -1569,7 +1570,7 @@
         {
           "key": "BIJUX_PYPI_RUST_TOOLCHAIN",
           "type": "string",
-          "value": "1.86.0"
+          "value": "1.88.0"
         },
         {
           "key": "BIJUX_PYPI_WAIT_FOR_CI_COMMAND",
@@ -1661,7 +1662,7 @@
             "PIP_DISABLE_PIP_VERSION_CHECK": 1,
             "PYTHONUNBUFFERED": 1,
             "BIJUXCLI_API_GUARD": 1,
-            "RUST_TOOLCHAIN_VERSION": "1.86.0"
+            "RUST_TOOLCHAIN_VERSION": "1.88.0"
           },
           "jobs": {
             "fmt": {
@@ -2091,7 +2092,7 @@
                 },
                 {
                   "name": "Install the pinned test executor",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}",
                     "checksum": "true",
@@ -2581,7 +2582,7 @@
                 },
                 {
                   "name": "Install Rust audit tools",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-deny@${{ env.CARGO_DENY_VERSION }},cargo-audit@${{ env.CARGO_AUDIT_VERSION }}",
                     "checksum": "true",
@@ -2633,7 +2634,7 @@
                 },
                 {
                   "name": "Install the pinned test executor",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}",
                     "checksum": "true",
@@ -2739,7 +2740,7 @@
                 },
                 {
                   "name": "Install the pinned test executor",
-                  "uses": "taiki-e/install-action@cfdb7ed4ccc7c7dce37759eae89dc5674b469b39",
+                  "uses": "taiki-e/install-action@43dc658ea8a4fa76c68a84c0acd17c34169b6e2a",
                   "with": {
                     "tool": "cargo-nextest@${{ env.CARGO_NEXTEST_VERSION }}",
                     "checksum": "true",
@@ -3268,7 +3269,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -3326,25 +3327,26 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
                   }
                 },
                 {
-                  "uses": "actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad",
+                  "uses": "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "distribution": "temurin",
-                    "java-version": 17
+                    "java-version": 17,
+                    "problem-matcher": true
                   }
                 },
                 {
@@ -3384,7 +3386,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -3486,7 +3488,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -3828,25 +3830,26 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
                   }
                 },
                 {
-                  "uses": "actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad",
+                  "uses": "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "distribution": "temurin",
-                    "java-version": 17
+                    "java-version": 17,
+                    "problem-matcher": true
                   }
                 },
                 {
@@ -3917,7 +3920,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -4513,7 +4516,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -4571,25 +4574,26 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
                   }
                 },
                 {
-                  "uses": "actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1",
+                  "uses": "actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "node-version": "24.21.0"
                   }
                 },
                 {
-                  "uses": "actions/setup-java@b843ebf9b913146b38da2eaa7aeddf76074ae1ad",
+                  "uses": "actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880",
                   "if": "${{ contains(fromJson(inputs.api_toolchain_targets), matrix.target) }}",
                   "with": {
                     "distribution": "temurin",
-                    "java-version": 17
+                    "java-version": 17,
+                    "problem-matcher": true
                   }
                 },
                 {
@@ -4629,7 +4633,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
@@ -4703,7 +4707,7 @@
                   }
                 },
                 {
-                  "uses": "astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2",
+                  "uses": "astral-sh/setup-uv@2a39bcff78b189a5800d31cfcf0205c7a3e8381e",
                   "with": {
                     "enable-cache": true,
                     "cache-dependency-glob": "uv.lock"
