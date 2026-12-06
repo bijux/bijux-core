@@ -18,6 +18,10 @@ This project adheres to [Semantic Versioning](https://semver.org) and the
 
 ### Changed
 
+- Adopt the accepted documentation security runtime, including DOMPurify 3.5.1
+  and the rebuilt Mermaid bundle, from bijux-std GitHub `main` at
+  `2f0d96ccaf8d00dc3683f02c7f36c25b5a37a2b6`
+  ([#216](https://github.com/bijux/bijux-core/pull/216)).
 - Adopt shared workflow action pins and the Rust 1.88 release toolchain from
   bijux-std GitHub `main` at `2f0d96ccaf8d00dc3683f02c7f36c25b5a37a2b6`,
   retaining the separately accepted documentation source

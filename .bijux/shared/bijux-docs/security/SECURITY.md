@@ -34,6 +34,9 @@ this is not a sandbox for a malicious repository maintainer.
 configuration files, keys/token markers, unadmitted extensions/maps, executable URL
 attributes, inline handlers, HTTP resource URLs and bad production canonicals.
 Errors print classifications and file paths, never matching private bytes.
+Successful admission and verification print a concise JSON summary; complete file,
+qualification and producer evidence remains in the manifest selected by `--output`
+or `--manifest`. Stdout is not a replacement for that retained manifest.
 `policy.json` records size/file budgets and narrowly purpose-owned public exceptions;
 pinned Material runtime/styles source maps are intentionally public. Heuristic
 private-marker scanning is defense in depth and cannot prove every conceivable
@@ -82,6 +85,17 @@ The isolated publication installer requires the approved physical interpreter,
 startup, native package and source closure. Actual consumer plugins, callbacks,
 source history and output still require independent producer reconstruction.
 Renderer observation reports never create admission by themselves.
+
+The `git-compiled-scientific-pdf-downloads` recipe preserves the reviewed twelve
+PDF routes and nine-paper owner while binding current decks to their five actual
+compiled Git inputs, ancestor revision, epoch, modes and compiler completion
+records. Historical deck inventories do not identify these current compilations.
+The reviewed download helper and loaded paper-source resolver are authenticated
+before callback execution; the exact source-storage index locates historical
+paper bytes without replacing their original execution labels. Existing retained
+PDF recipes keep their separate source contracts. This admission establishes
+source and download identity; visual, scientific, human and hosted acceptance
+remain separate.
 
 Reviewed producer adapters preserve actual redirects, revision-date configuration,
 registered callbacks and finite source asset, icon, domain and scientific-download
@@ -188,6 +202,20 @@ and each provider needs real owner purpose, activation, attribution and terms
 decisions. A descriptor with unresolved decisions is rejected, not approved by
 this adapter. It never executes a product generator, science workflow or provider
 request to manufacture source ownership.
+
+An interactive recipe may select `external_runtime` with exactly `producer`,
+`loader_symbol`, `helper_factory_symbol`, `helper_markers` and
+`controller_source`. The selected producer supplies direct Python string
+literals; it is parsed, never imported or executed. The verifier reconstructs
+the original template's finite slots, the ordered helper split and its factory,
+the exact inline loader and both fixed JSON bindings. Main runtime and optional
+helper/index controllers require exact source-bound names, bytes and SRI, with
+no additional executable resources. Compact registration rows must equal the
+declared bounded data-resource population; scientific field interpretation
+remains the consumer's responsibility. Existing initial and total resource
+budgets include the runtime, controllers and fixed JSON. Provider inspection
+uses the authenticated external bodies while inline CSP hashes continue to
+authorize only the loader. This recipe supplies no browser or scientific result.
 
 Both selected and independent reference renders apply the same reviewed
 composition. Typed in-process verification rederives current source, useful
