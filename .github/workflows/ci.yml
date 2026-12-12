@@ -35,7 +35,7 @@
           "cache": "pip"
           "cache-dependency-path": "crates/bijux-cli-python/pyproject.toml"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
           "components": "rustfmt"
@@ -58,7 +58,7 @@
           "cache": "pip"
           "cache-dependency-path": "crates/bijux-cli-python/pyproject.toml"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
           "components": "clippy"
@@ -81,7 +81,7 @@
           "cache": "pip"
           "cache-dependency-path": "crates/bijux-cli-python/pyproject.toml"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Restore the Rust cache"
@@ -110,7 +110,7 @@
         "with":
           "python-version": "3.11"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Verify native coverage and refusal controls"
@@ -149,7 +149,7 @@
         "with":
           "python-version": "3.11"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Download native-inputs"
@@ -200,7 +200,7 @@
         "with":
           "python-version": "3.11"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Download native-inputs"
@@ -249,7 +249,7 @@
         "with":
           "python-version": "3.11"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Download native-inputs"
@@ -304,7 +304,7 @@
         "with":
           "python-version": "3.11"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Install the pinned test executor"
@@ -370,7 +370,7 @@
         "with":
           "python-version": "3.11"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Download native-inputs"
@@ -438,7 +438,7 @@
         "with":
           "python-version": "3.11"
       - "name": "Set up Rust"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ env.RUST_TOOLCHAIN_VERSION }}"
       - "name": "Download native-inputs"
