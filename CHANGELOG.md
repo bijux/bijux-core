@@ -1,5 +1,10 @@
 # Changelog
 
+### [#251](https://github.com/bijux/bijux-core/pull/251) — restore current-head review checks
+
+- Adopt accepted Std `29f34aa70f2c8500127cd5b3e27f457f651e0530` for review and reporting.
+- Verify generated governance and checksums; the new review producer requires post-merge verification.
+
 ### [#250](https://github.com/bijux/bijux-core/pull/250) — remove the vendored standards renderer
 
 - Run local documentation synchronization and contract checks from the accepted UI source.

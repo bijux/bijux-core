@@ -17,8 +17,7 @@ AUTHORED_WORKFLOW_SOURCES = {"bijux-std": f"{SNAPSHOT_DIRECTORY}/bijux-std.yml",
                            "automerge-pr": ".github/workflows/automerge-pr.yml"}
 ROSTER_EXCLUSIONS = {
     "synchronization": {"bijux-std": "canonical source is never a consumer target"},
-    "documentation": {"bijux-ontology": "product-owned CI without documentation publication",
-                      "bijux-ro-crate-node": "Node package profile without documentation publication"},
+    "documentation": {"bijux-ontology": "product-owned CI without documentation publication"},
 }
 
 

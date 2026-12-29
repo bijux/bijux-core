@@ -12,9 +12,10 @@ from ..execution.graph import owners
 OWNING_SHORT_JOB_TIMEOUT_SECONDS = 600
 
 
-def native_owners(root,*,include_github_policy=False):
+def native_owners(root,*,include_github_policy=False,standards_only=False):
+    require(type(standards_only) is bool,'Explicit standards ownership selection required')
     require(type(include_github_policy) is bool,'Explicit native policy family selection required')
-    result={name:dict(row) for name,row in owners(root).items() if row['operation']!='policy'}
+    result={name:dict(row) for name,row in owners(root,standards_only=standards_only).items() if row['operation']!='policy'}
     result['std / contract discovery']=dict(operation='discovery',stage='planning',frontend=False,args=[],paths=[],needs=[],timeout_seconds=1800)
     if include_github_policy:
         for row in result.values():
@@ -22,6 +23,8 @@ def native_owners(root,*,include_github_policy=False):
                 row['timeout_seconds'] = OWNING_SHORT_JOB_TIMEOUT_SECONDS
         result['policy / github']=dict(operation='github-policy',stage='validation',frontend=False,
             args=[],paths=[],needs=[],timeout_seconds=600)
+    if standards_only:
+        result={name:row for name,row in result.items() if not row['frontend']}
     return result
 
 
