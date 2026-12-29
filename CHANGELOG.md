@@ -3,7 +3,8 @@
 ### [#252](https://github.com/bijux/bijux-core/pull/252) — publish through the UI-owned workflow
 
 - Select the accepted UI source for documentation publication and source capture.
-- The generated deployment workflow refresh and hosted publication verification remain pending.
+- Refresh the generated workflow and shared components from accepted Std `595d0b2af6ababe0d76e8f5ac73834dfc5921224`.
+- Hosted reusable-workflow execution and deployment remain unverified.
 
 ### [#251](https://github.com/bijux/bijux-core/pull/251) — restore current-head review checks
 
