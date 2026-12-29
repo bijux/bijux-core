@@ -15,9 +15,6 @@ gh-docs-build: ## Build and qualify the selected production documentation artifa
 	@set -euo pipefail; \
 	  test "$${DOCS_BUILD_SITE_URL:-$(DOCS_PUBLICATION_SITE_URL)}" = "$(DOCS_PUBLICATION_SITE_URL)" || { echo "Exact production documentation URL required" >&2; exit 1; }; \
 	  test "$${DOCS_SITE_DIR:-$(DOCS_PUBLICATION_SITE_DIR)}" = "$(DOCS_PUBLICATION_SITE_DIR)" || { echo "Exact production documentation artifact required" >&2; exit 1; }; \
-	  test -n "$${BIJUX_STD_ROOT:-}" || { echo "Accepted standards checkout required" >&2; exit 1; }; \
-	  standard_root="$${BIJUX_STD_ROOT#$(CURDIR)/}"; \
-	  test "$$standard_root" != "$$BIJUX_STD_ROOT" || { echo "Standards checkout must belong to artifacts/" >&2; exit 1; }; \
 	  test -n "$${BIJUX_UI_ROOT:-}" || { echo "Accepted UI checkout required" >&2; exit 1; }; \
 	  bash "$${BIJUX_UI_ROOT}/v1/tooling/sync_docs.sh" --check; \
 	  make --no-print-directory docs-publication-check docs-mermaid-check check-badges readme-links-check DOCS_PYTHON_BIN="$(DOCS_PUBLICATION_PYTHON)"; \
