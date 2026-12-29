@@ -256,7 +256,8 @@ def copy_file_mapping(source_relative: str, destination_relative: str, repo_dir:
 def prepare_runtime_workflows(repo_config: dict[str, Any], manifest: dict[str, Any]) -> dict[str, bytes]:
     name = repo_config["name"]
     policy = WORKFLOW_EXECUTION.validate_manifest(manifest, [name])[name]
-    if not (WORKFLOW_EXECUTION.requires_event_projection(policy) or WORKFLOW_EXECUTION.requires_publication_projection(policy) or WORKFLOW_EXECUTION.requires_dependency_projection(policy)):
+    if not (WORKFLOW_EXECUTION.requires_event_projection(policy) or WORKFLOW_EXECUTION.requires_publication_projection(policy) or WORKFLOW_EXECUTION.requires_dependency_projection(policy)
+            or policy and policy.get('review_decision') == 'current-head'):
         return {}
     renderer = WORKFLOW_EXECUTION.source_loading.load_script(
         STD_REPO / ".github/scripts/render_repo_configs.py", __name__ + ".canonical_renderer"
@@ -272,6 +273,8 @@ def prepare_runtime_workflows(repo_config: dict[str, Any], manifest: dict[str, A
     prepared = {}
     documents = {}
     for destination, (identity, source) in sources.items():
+        if identity == 'pr-approval-policy' and policy and policy.get('review_decision') == 'current-head':
+            source = 'shared/bijux-gh/ci/review-decision.yml'
         document = WORKFLOW_EXECUTION.parse_workflow((STD_REPO / source).read_bytes(), source)
         projected = WORKFLOW_EXECUTION.project_automatic_events(identity, document, policy)
         projected = WORKFLOW_EXECUTION.project_publication_entrypoints(identity, projected, policy)
