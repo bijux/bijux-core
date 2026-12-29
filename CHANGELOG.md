@@ -1,6 +1,6 @@
 # Changelog
 
-### [#250](https://github.com/bijux/bijux-core/pull/250) — remove the vendored standards renderer
+### [#251](https://github.com/bijux/bijux-core/pull/251) — restore current-head review checks\n\n- Adopt accepted Std `29f34aa70f2c8500127cd5b3e27f457f651e0530` for review and reporting.\n- Verify generated governance and checksums; the new review producer requires post-merge verification.\n\n### [#250](https://github.com/bijux/bijux-core/pull/250) — remove the vendored standards renderer
 
 - Run local documentation synchronization and contract checks from the accepted UI source.
 - Remove the vendored Std docs tree and its obsolete MkDocs watch path.
