@@ -1,4 +1,9 @@
 # Changelog
+
+### [#248](https://github.com/bijux/bijux-core/pull/248) — qualify core dependencies
+
+- Update compatible Rust locks and documentation dependencies.
+- Adopt the accepted shared workflow and documentation authority.
 <a id="top"></a>
 
 All notable changes to **bijux-core** are documented here.
