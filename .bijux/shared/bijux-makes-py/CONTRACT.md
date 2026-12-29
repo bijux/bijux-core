@@ -5,6 +5,19 @@ Python repository automation keeps generated state beneath the repository
 `.benchmarks` are compatibility symlinks; their canonical destinations live
 under `artifacts/root/`. Package aliases point to `artifacts/<package>/`.
 
+## Effective checks
+
+The opt-in [effective gate report](../bijux-makes/gate_reporting/CONTRACT.md)
+observes existing catalog, dispatcher, package profiles and native pytest.
+It retains excluded roots, deselection, skips, missing sessions and unrun work.
+Aliases and groups use the existing catalog, without another command/test roster.
+
+`test-unit` is a fast selected lane. Complete configured `test` execution requires
+every selected test and prerequisite, with no required exclusions. Product
+scientific, benchmark, coverage and release duties remain in repository profiles.
+`api-freeze` checks an API snapshot; it does not pin source or reach a complete
+release decision.
+
 ## Configuration authority
 
 `config/python-baseline.toml` is the versioned semantic baseline for Python
@@ -18,6 +31,30 @@ different locked version, but it must remain inside the shared compatibility
 envelope. OpenAPI tooling uses one generic package identity and exact shared
 tool versions so its lockfile differences reflect dependency resolution rather
 than conflicting policy.
+
+The envelope validator supports comma-separated `>=`, `<` and exact `!=`
+clauses over releases with one to four numeric components. Repeated bounds
+are intersected in any order; empty intersections are refused. Exclusions
+remain part of the represented range. Governed-tool markers, direct URLs,
+wildcards, prereleases, equality pins and other operators are refused with a
+diagnostic. This is a bounded configuration policy, not a PEP 440 resolver.
+It does not solve the combined dependency graph or evaluate environments.
+
+Requirements are read only from `project.dependencies`, each
+`project.optional-dependencies` array and each top-level `dependency-groups`
+array. Group references use the exact declared key; missing references, cycles
+and unsupported entries are refused. All declared groups are checked, including
+groups not selected for installation. Descriptions and arbitrary tool metadata
+are not dependency declarations. Consumers retain their accepted source pin
+until they have reviewed these diagnostics and qualified an explicit refresh;
+rolling back the pin restores the previous policy.
+
+`make api-lint` validates each discovered `apis/*/v1/schema.yaml` with both
+Prance and OpenAPI Spec Validator. Each schema retains combined diagnostics
+under `API_LINT_DIR`; those diagnostics are printed after its two validators
+finish. Either validator failure, a missing schema, or a log creation/read
+failure stops the target without reporting successful completion. The recipe
+supports POSIX `/bin/sh` and does not rely on pipeline status extensions.
 
 `repository/badge_renderer.py` owns badge parsing, rendering, synchronization,
 and drift detection. Repository adapters identify their package-catalog table;

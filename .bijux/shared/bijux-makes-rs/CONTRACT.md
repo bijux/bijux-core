@@ -74,3 +74,16 @@ artifacts/rust/
 
 The executor rejects an artifact root outside the repository's `artifacts/`
 boundary.
+
+## Effective selection and reuse
+
+The opt-in [effective gate report](../bijux-makes/gate_reporting/CONTRACT.md)
+derives selected tests from native nextest JSON and reconciles fresh JUnit.
+`RUST_TEST_PACKAGES` selects exact native names; its empty default retains the
+workspace. `RUST_TEST_EXCLUDE_PACKAGES` records an explicit workspace exclusion.
+Prerequisites and existing slow expressions remain authoritative. Fast subsets,
+omitted ignored tests and empty selection cannot complete a test gate.
+
+Reused native archives require source, locks, compiler, target, features,
+configuration and byte identity before extraction. Legacy launch/status files
+alone do not establish that population or a complete release decision.

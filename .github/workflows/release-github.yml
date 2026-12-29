@@ -154,7 +154,7 @@
           "python-version": "${{ needs.resolve.outputs.python_version }}"
       - "name": "Install Rust toolchain"
         "if": "${{ needs.resolve.outputs.setup_rust == 'true' }}"
-        "uses": "dtolnay/rust-toolchain@683b588c487a69d01f6c6ddf40f036ff682cc2c8"
+        "uses": "dtolnay/rust-toolchain@d915a31d3cb64096b97269d1c7dd6373c82e7d31"
         "with":
           "toolchain": "${{ needs.resolve.outputs.rust_toolchain }}"
       - "name": "Restore Rust cache"
@@ -205,7 +205,7 @@
         "run": "set -euo pipefail\nif gh release view \"${{ steps.release.outputs.release_tag }}\" --repo \"${GITHUB_REPOSITORY}\" >/dev/null 2>&1; then\n  gh release delete \"${{ steps.release.outputs.release_tag }}\" \\\n    --repo \"${GITHUB_REPOSITORY}\" \\\n    --yes\nelse\n  echo \"No existing GitHub release for ${{ steps.release.outputs.release_tag }}; creating a fresh release.\"\nfi\n"
       - "name": "Publish GitHub release with files and body"
         "if": "${{ steps.release.outputs.publish == 'true' && steps.release.outputs.release_files_glob != '' && steps.release.outputs.release_notes_path != '' }}"
-        "uses": "softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60"
+        "uses": "softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5"
         "with":
           "tag_name": "${{ steps.release.outputs.release_tag }}"
           "name": "${{ steps.release.outputs.release_name }}"
@@ -217,7 +217,7 @@
           "preserve_order": true
       - "name": "Publish GitHub release with files"
         "if": "${{ steps.release.outputs.publish == 'true' && steps.release.outputs.release_files_glob != '' && steps.release.outputs.release_notes_path == '' }}"
-        "uses": "softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60"
+        "uses": "softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5"
         "with":
           "tag_name": "${{ steps.release.outputs.release_tag }}"
           "name": "${{ steps.release.outputs.release_name }}"
@@ -228,7 +228,7 @@
           "preserve_order": true
       - "name": "Publish GitHub release with body"
         "if": "${{ steps.release.outputs.publish == 'true' && steps.release.outputs.release_files_glob == '' && steps.release.outputs.release_notes_path != '' }}"
-        "uses": "softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60"
+        "uses": "softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5"
         "with":
           "tag_name": "${{ steps.release.outputs.release_tag }}"
           "name": "${{ steps.release.outputs.release_name }}"
@@ -236,7 +236,7 @@
           "generate_release_notes": "${{ needs.resolve.outputs.generate_release_notes == 'true' }}"
       - "name": "Publish GitHub release without assets"
         "if": "${{ steps.release.outputs.publish == 'true' && steps.release.outputs.release_files_glob == '' && steps.release.outputs.release_notes_path == '' }}"
-        "uses": "softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60"
+        "uses": "softprops/action-gh-release@4b16ca36ffa01f3b44351ceb81325d21f48602d5"
         "with":
           "tag_name": "${{ steps.release.outputs.release_tag }}"
           "name": "${{ steps.release.outputs.release_name }}"

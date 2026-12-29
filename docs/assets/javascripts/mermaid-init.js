@@ -1,7 +1,7 @@
 (function () {
   "use strict";
   const vendor = new URL("./vendor/mermaid-11.17.2.min.js", document.currentScript.src);
-  const integrity = "sha384-/cimKc5ebh9Da5OLXm02NYOAb2BIDxDgbGiqPyC/Ps0qZURCL+KhR4zFlQ8l1qpA";
+  const integrity = "sha384-bd2IL0IxT8NqoC9BkzevGlR2CN+5ENIQ1UCwWlNwWlt4BnN5hEps0ccrPpiIbIRK";
   const sources = new WeakMap();
   let library;
   let generation = 0;

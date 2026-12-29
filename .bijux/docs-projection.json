@@ -21,7 +21,7 @@
       "source": "bijux-docs/assets/javascripts/material-search.276df314ce6f8caef505d97be62d859022c7f5314a2411702d19775b093a2f83.js"
     },
     "docs/assets/javascripts/mermaid-init.js": {
-      "sha256": "fac45f9ba1e987ddc324e075851f1d03e983d3d28c646527d716db0611c7030d",
+      "sha256": "132fa1f27183db7fda4c51f366067fb77621d50f19ebcfba8ef4af6348f09be4",
       "source": "bijux-docs/scripts/mermaid-init.js"
     },
     "docs/assets/javascripts/navigation-sync.js": {
@@ -61,11 +61,11 @@
       "source": "bijux-docs/scripts/viewport-profile.js"
     },
     "docs/assets/javascripts/vendor/THIRD-PARTY-LICENSES.txt": {
-      "sha256": "fcd341e5ceac7e9f12cafb030c4651f8c8a64fc8a73db4406f6dfc17447cfd27",
+      "sha256": "e1068000a74aead447e0c87187c69c93e2076d538d628e1686d333cf8fc4528b",
       "source": "bijux-docs/assets/javascripts/vendor/THIRD-PARTY-LICENSES.txt"
     },
     "docs/assets/javascripts/vendor/mermaid-11.17.2.min.js": {
-      "sha256": "69c7b3d1562f7e80fb924b50039b912b0cb9c470b52478323072538b8b8a176f",
+      "sha256": "84e1dfa1ab83a0a21c466f9234c0f3379987ae375f6ef2ec9fbac16bd00f1a97",
       "source": "bijux-docs/assets/javascripts/vendor/mermaid-11.17.2.min.js"
     },
     "docs/assets/javascripts/vendor/mermaid-11.17.2.min.js.LEGAL.txt": {
@@ -177,6 +177,6 @@
   "source": {
     "mode": "accepted-github",
     "origin": "https://github.com/bijux/bijux-std.git",
-    "sha": "2f0d96ccaf8d00dc3683f02c7f36c25b5a37a2b6"
+    "sha": "85c95e0f936d10bfec6962a1cc756dfcbcf99388"
   }
 }

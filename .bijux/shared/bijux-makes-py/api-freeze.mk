@@ -25,11 +25,14 @@ api-lint:
 	@set -e; \
 	for schema in $(ALL_API_SCHEMAS); do \
 	  name="$$(echo "$$schema" | tr '/' '_')"; \
+	  log="$(API_LINT_DIR_ABS)/$$name.log"; \
 	  echo "→ Validating $$schema"; \
-	  { \
-	    $(PRANCE) validate "$$schema"; \
-	    $(OPENAPI_SPEC_VALIDATOR) "$$schema"; \
-	  } 2>&1 | tee "$(API_LINT_DIR_ABS)/$$name.log"; \
+	  : > "$$log"; \
+	  status=0; \
+	  $(PRANCE) validate "$$schema" >> "$$log" 2>&1 || status=$$?; \
+	  $(OPENAPI_SPEC_VALIDATOR) "$$schema" >> "$$log" 2>&1 || status=$$?; \
+	  cat "$$log"; \
+	  [ "$$status" -eq 0 ] || exit "$$status"; \
 	done
 	@echo "✔ API lint complete"
 

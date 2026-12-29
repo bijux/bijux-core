@@ -68,10 +68,64 @@ Repositories should not maintain ad hoc variants unless there is a repository-sp
 
 Canonical reusable release helper scripts are provided under `.github/scripts`.
 
-- `wait_for_ci.py`: observes the configured CI workflow once for the release SHA, succeeds for admitted terminal evidence, fails for a terminal rejection, and returns exit code `75` while the run is external and unfinished.
+- `wait_for_ci.py`: observes the configured CI workflow once for an exact release SHA and branch. Its bounded observation and caller contract is described below.
 - `check_workflow_prerequisites.py`: observes required policy and standards workflows once, identifies governed workflows by stable path across display-name changes, ignores malformed or wrong-event runs for the same SHA, fails fast on terminal rejection, and returns exit code `75` while evidence is external and unfinished.
 
 Repository-specific release prepare scripts may still exist in `.github/scripts`, but shared helpers should come from this canonical source.
+
+### CI observation contract
+
+The canonical source is `.github/scripts/wait_for_ci.py`; the shared script is a
+byte-identical distribution copy. The observer requires `GITHUB_TOKEN`,
+`GITHUB_REPOSITORY`, a full lowercase 40-character `TARGET_SHA`, and
+`TARGET_REF_NAME`. A short branch name also requires `GITHUB_REF_TYPE=branch` or
+an exactly matching `GITHUB_REF=refs/heads/<name>`. A fully qualified
+`TARGET_REF_NAME=refs/heads/<name>` establishes branch intent directly. Any
+provided GitHub ref or ref type must agree. Tags and unspecified or ambiguous
+ref identities are non-accepting: the workflow-run API's `head_branch` field
+does not establish exact tag identity, even when a tag and branch share a name
+or commit.
+
+`GH_RELEASE_CI_WORKFLOW_FILE` defaults to `ci.yml` and accepts a workflow
+filename or `.github/workflows/<filename>` path. Workflow identity comes from
+the returned path and workflow ID, independently of the display name; the API's
+optional `@ref` path suffix is supported. Each returned run must independently
+match the requested repository, head repository, SHA, workflow path and push
+event. A different branch cannot substitute for the requested branch.
+
+One observation reads a single page of at most 20 runs. The reported total must
+equal the number of returned rows and fit that bound; larger, incomplete,
+malformed, duplicate or conflicting observations fail closed with exit `1`.
+There is no pagination, polling or sleep. Runs on the requested branch are
+ordered by creation time, then run number, then run ID, all descending. Input
+order and update time cannot select an older run. Run numbers and IDs break
+timestamp ties deterministically.
+
+Before evaluating a completed run, the observer reads its current run detail
+once, allowing at most two API requests. The run identity must agree, and the
+attempt and update time cannot regress. A newer attempt supersedes an older
+success; a conflicting state for the same completed attempt is rejected. Only
+the current completed success returns `0`. Terminal rejection or unavailable
+API evidence returns `1`; a missing matching run or recognized pending state
+returns `75` (`waiting_external`). A later workflow event must invoke the
+observer again. Legacy timeout, polling, lookback, grace and start-time values
+do not create a polling session in this helper.
+
+The observation is not an atomic GitHub snapshot: a run or attempt can start
+after a read. It neither replaces required-check admission nor authorizes
+publication, and it does not alter the independent native or manual publication
+controller. Successful local fixtures do not establish consumer adoption or
+hosted producer success.
+
+The recorded Atlas and Core `makes/gh.mk` callers and GNSS `makes/release.mk`
+caller require `CI_WAIT_STARTED_AT` before invoking this script. The shared
+release workflows do not supply that value; without an external value those
+recipes stop before observation. Make translates helper exit `75` and `1` to
+its own exit `2`, retaining `Error 75` or `Error 1` in stderr. The optional
+observer remains behind the release workflows' existing push-event conditional;
+this contract does not remove that gate or assert that every publication uses
+it. Tests retain exact caller recipe slices with their source revisions and
+blob identities under `tests/ci_observer/fixtures/make-callers/`.
 
 ## `release-pypi.yml` configuration contract
 
@@ -173,6 +227,60 @@ Supported keys:
 - `BIJUX_GHCR_RELEASE_ARTIFACT_TYPE`
 - `BIJUX_GHCR_RELEASE_ARCHIVE_MEDIA_TYPE`
 - `BIJUX_GHCR_RELEASE_ORAS_VERSION`
+
+### Typed archive publication and reproducibility
+
+Archive configuration is resolved before matrix expansion. Global booleans accept
+only `true` or `false`; a present input, including a reusable workflow's declared
+default, has priority over the environment and repository variable. Package
+`push_latest` is a JSON boolean: explicit `false` wins over a global `true`.
+Missing package values inherit the resolved globals. A prerelease tag containing
+`-` never receives the `latest` alias. Invalid booleans, duplicate JSON fields or
+package slugs, unknown fields and malformed destinations fail admission.
+
+Build rows require string `package_slug`, `package_dir` and `artifacts_dir`.
+Optional string fields are `makefile_path`, `build_targets` and `dist_subdir`.
+Package rows require `package_slug` and may select `artifact_name`, `package_ref`,
+`artifact_type`, `archive_media_type` and `push_latest`. Both row types preserve
+the existing optional `release_role` metadata (`compat`, `library` or `runtime`).
+Paths are canonical relative paths; destinations are GHCR repository references
+without a tag. The package allowlist filters publications without removing their
+shared build families. Empty enabled manual selections fail rather than release.
+
+Only native Linux AMD64 and ORAS **1.2.3** are supported. The source-owned
+`scripts/archive_release/oras.lock.json` binds the official release archive URL,
+size and published SHA256, plus the extracted executable's size and SHA256.
+The full download is checked before tar parsing; the regular executable is then
+checked as ELF64 AMD64 before execution. Every cached archive and executable is
+revalidated. Missing approval, unapproved versions or platforms, corruption and
+cache aliases fail closed. Extending the supported set requires a reviewed lock
+change and native execution qualification, rather than a version override.
+
+`bijux-staged-archive-v1` describes the staged artifact bytes, not reproducibility
+of the upstream wheel, sdist, SBOM or other build. It preserves member names and
+file bytes, sorts paths and keeps the historical `./` namespace. Files with any
+source execute bit normalize to 0755, other files to 0644, and directories to
+0755; normalized mode is part of the payload identity. Other permission bits
+are incidental. Packaging sets owner/group IDs, names and timestamps to
+zero/empty. Tar uses deterministic PAX headers where needed; gzip uses level 9,
+mtime zero and no original filename. The payload digest covers the canonical
+file/directory census, normalized modes, sizes and file digests. Repeated
+packaging with the same Python/zlib implementation produces identical payload
+and archive digests despite input creation order, timestamps, incidental
+permission bits or archive filename. Changing file bytes or execute intent
+changes both digests. Empty input, links and special files fail admission.
+
+The default artifact type remains `application/vnd.bijux.release-bundle.v1+tar`,
+the archive layer remains `application/gzip`, and the default destination remains
+`ghcr.io/<owner>/<repo>/<package_slug>:<release_tag>`. Explicit per-package routes,
+media types and shared artifact names are retained. The historical
+`.github/tmp/<package>-ghcr/<package>-<tag>.tar.gz` archive path remains because
+ORAS also uses it as the layer's pull filename. Normalization receipts use
+`artifacts/archive-release/<package>/normalization.json`. A required Linux test runs
+the verified tool against an isolated local OCI layout and checks the actual
+archive descriptor and media types; this performs no registry publication.
+Registry manifest timestamps and upstream build determinism are outside this
+archive contract. Runnable images are a separate publication surface.
 
 ## `release-artifacts.yml` configuration contract
 
@@ -365,3 +473,54 @@ retry resumes missing immutable versions. Authentication or network failures
 are never interpreted as absent packages. The controller re-admits source,
 checks and tag at the write boundary. Configuring this contract does not execute
 publication, reserve names, bootstrap credentials or attest a registry release.
+
+## Workflow action-pin input selection
+
+Run the checker from the repository root. Owning standards gates select the
+`source` profile; the manifest-only legacy invocation also defaults to `source`:
+
+```sh
+python3 .github/scripts/check_pinned_actions.py \
+  --manifest-managed .github/standards/repo-config.manifest.json \
+  --profile source .github/workflows
+```
+
+This requires every canonical managed workflow source, the authored base workflow
+sources, and Std's selected runtime workflows. A consumer gate selects its exact
+manifest repository instead:
+
+```sh
+python3 .github/scripts/check_pinned_actions.py \
+  --manifest-managed .github/standards/repo-config.manifest.json \
+  --profile consumer --repository bijux-atlas .github/workflows
+```
+
+Consumer requirements come from the base workflow mappings, `workflow_allowlist`,
+selected `ci`/`verify` wrappers and `repository_owned_workflows`. Canonical
+source-only files and disabled managed runtimes need not exist in a consumer.
+Raw synchronized mirrors remain governed by projection and checksum verification.
+Additional runtime YAML files present in `.github/workflows` are inspected as
+optional repository-owned inputs. Every declared required file must exist even
+when other valid workflows are present; an empty explicitly supplied directory
+fails admission. The JSON result names required and inspected inputs, deliberate
+exclusions with reasons, and references outside the pin guarantee. It supplies
+this gate's effective membership for aggregate decisions; it does not claim a
+complete product or release decision.
+
+Without a manifest, explicit workflow paths form the required selection. A
+repository or isolated input with no workflows must deliberately select
+`--profile workflow-free [<empty-directory>]`. With no directory argument, this
+checks `.github/workflows` when present. This selection rejects any workflow and
+cannot replace a manifest-managed source or consumer profile; the governed
+profiles currently all require base workflows.
+
+The pin guarantee covers remote GitHub job and step `uses` references, including
+reusable workflows and remote composite action entrypoints: each must use a full
+40-character commit SHA. It does not recursively certify an action's internals.
+`docker://` references, job/service container images, local actions, local
+reusable workflows and local composite internals are explicitly reported outside
+that guarantee. Their executable content and image identities remain under the
+repository owner's action/container policy and, where selected, the existing
+source-closure and runtime supply verification. A successful action-pin result
+alone is not evidence that these inputs have immutable image pins or complete
+transitive provenance.

@@ -15,10 +15,13 @@ import tomllib
 from typing import Any, Iterable
 
 
+IDENTIFIER_PATTERN = r"[A-Za-z0-9](?:[A-Za-z0-9_.-]*[A-Za-z0-9])?"
 DEPENDENCY_RE = re.compile(
-    r"^(?P<name>[A-Za-z0-9_.-]+)(?:\[[^]]+\])?(?P<constraints>[^;]*)(?:;.*)?$"
+    rf"^(?P<name>{IDENTIFIER_PATTERN})"
+    rf"(?:\[{IDENTIFIER_PATTERN}(?:\s*,\s*{IDENTIFIER_PATTERN})*\])?"
+    r"(?P<constraints>.*)$"
 )
-CLAUSE_RE = re.compile(r"^(?P<operator>>=|>|<=|<|==)(?P<version>[0-9]+(?:\.[0-9]+)*)$")
+CLAUSE_RE = re.compile(r"^(?P<operator>>=|<|!=)\s*(?P<version>[0-9]+(?:\.[0-9]+){0,3})$")
 
 
 @dataclass(frozen=True, order=True)
@@ -39,6 +42,10 @@ class Envelope:
 
     lower: Version
     upper: Version
+    excluded: frozenset[Version] = frozenset()
+
+    def contains(self, version: Version) -> bool:
+        return self.lower <= version < self.upper and version not in self.excluded
 
 
 def normalize_name(value: str) -> str:
@@ -47,33 +54,67 @@ def normalize_name(value: str) -> str:
 
 
 def parse_envelope(value: str, *, field: str) -> Envelope:
-    """Parse a bounded compatibility range."""
+    """Parse inclusive/exclusive numeric bounds and exact numeric exclusions."""
     lower: Version | None = None
     upper: Version | None = None
-    for raw_clause in value.replace(" ", "").split(","):
-        match = CLAUSE_RE.fullmatch(raw_clause)
+    excluded: set[Version] = set()
+    for raw_clause in value.split(","):
+        match = CLAUSE_RE.fullmatch(raw_clause.strip())
         if match is None:
-            continue
+            raise ValueError(
+                f"{field}: unsupported compatibility clause {raw_clause!r}; "
+                "use >=, < and != with one to four numeric version components; "
+                "markers, URLs, wildcards and other operators are not supported"
+            )
         version = Version.parse(match.group("version"))
         if match.group("operator") == ">=":
-            lower = version
+            lower = version if lower is None else max(lower, version)
         elif match.group("operator") == "<":
-            upper = version
+            upper = version if upper is None else min(upper, version)
+        else:
+            excluded.add(version)
     if lower is None or upper is None:
         raise ValueError(f"{field} must declare a >= lower bound and < upper bound")
-    return Envelope(lower=lower, upper=upper)
+    candidate = lower
+    while candidate in excluded:
+        candidate = Version(candidate.parts[:-1] + (candidate.parts[-1] + 1,))
+    if candidate >= upper:
+        raise ValueError(f"{field}: compatibility intersection is empty")
+    return Envelope(lower=lower, upper=upper, excluded=frozenset(excluded))
 
 
-def iter_dependency_strings(value: Any) -> Iterable[str]:
-    """Yield dependency declarations from nested TOML collections."""
-    if isinstance(value, str):
-        yield value
-    elif isinstance(value, list):
-        for item in value:
-            yield from iter_dependency_strings(item)
-    elif isinstance(value, dict):
-        for item in value.values():
-            yield from iter_dependency_strings(item)
+def iter_dependency_strings(document: dict[str, Any]) -> Iterable[str]:
+    """Read declared requirements and validate dependency-group references."""
+    project = document.get("project", {})
+    if not isinstance(project, dict):
+        raise ValueError("project must be a table")
+    optional = project.get("optional-dependencies", {})
+    groups = document.get("dependency-groups", {})
+    if not isinstance(optional, dict) or not isinstance(groups, dict):
+        raise ValueError("optional-dependencies and dependency-groups must be tables")
+
+    def requirements(values: Any, field: str, chain: tuple[str, ...] = ()) -> Iterable[str]:
+        if not isinstance(values, list):
+            raise ValueError(f"{field} must be an array of requirements")
+        for value in values:
+            if isinstance(value, str) and DEPENDENCY_RE.fullmatch(value.strip()):
+                yield value
+            elif (chain and isinstance(value, dict) and set(value) == {"include-group"}
+                  and isinstance(value["include-group"], str)):
+                name = value["include-group"]
+                if name not in groups:
+                    raise ValueError(f"{field}: unknown included group {name!r}")
+                if name in chain:
+                    raise ValueError(f"{field}: dependency-group cycle: {' -> '.join((*chain, name))}")
+                yield from requirements(groups[name], f"dependency-groups.{name}", (*chain, name))
+            else:
+                raise ValueError(f"{field}: malformed requirement or unsupported group entry {value!r}")
+
+    yield from requirements(project.get("dependencies", []), "project.dependencies")
+    for name, values in optional.items():
+        yield from requirements(values, f"project.optional-dependencies.{name}")
+    for name, values in groups.items():
+        yield from requirements(values, f"dependency-groups.{name}", (name,))
 
 
 def iter_pyprojects(repo_root: Path) -> Iterable[Path]:
@@ -118,15 +159,19 @@ class BaselineValidator:
             with path.open("rb") as handle:
                 document = tomllib.load(handle)
             project = document.get("project")
-            if not isinstance(project, dict):
-                continue
             relative = path.relative_to(self.repo_root)
-            actual = project.get("requires-python")
-            self.require(
-                actual == expected,
-                f"{relative}: project.requires-python must be {expected!r}, got {actual!r}",
-            )
-            for dependency in iter_dependency_strings(project):
+            if isinstance(project, dict):
+                actual = project.get("requires-python")
+                self.require(
+                    actual == expected,
+                    f"{relative}: project.requires-python must be {expected!r}, got {actual!r}",
+                )
+            try:
+                dependencies = list(iter_dependency_strings(document))
+            except ValueError as exc:
+                self.errors.append(f"{relative}: {exc}")
+                continue
+            for dependency in dependencies:
                 match = DEPENDENCY_RE.fullmatch(dependency.strip())
                 if match is None:
                     continue
@@ -141,7 +186,8 @@ class BaselineValidator:
                     continue
                 allowed = baseline_tools[name]
                 self.require(
-                    declared.lower >= allowed.lower and declared.upper <= allowed.upper,
+                    declared.lower >= allowed.lower and declared.upper <= allowed.upper
+                    and not any(declared.contains(version) for version in allowed.excluded),
                     f"{relative}: {name} range {constraints!r} falls outside the shared compatibility envelope",
                 )
 

@@ -590,20 +590,62 @@ fn release_build_matrices_cover_cli_and_dag_release_families() {
 #[test]
 fn ghcr_release_workflow_keeps_shared_build_families_intact() {
     let document = workflow_document("release-ghcr.yml");
-    let command = document["jobs"]["resolve"]["steps"]
+    let resolver = ".bijux/shared/bijux-gh/scripts/archive_release/configuration.py";
+    let invokes_resolver = document["jobs"]["resolve"]["steps"]
         .as_sequence()
         .expect("resolve steps")
         .iter()
         .filter_map(|step| step["run"].as_str())
-        .find(|command| command.contains("filter_matrix()"))
-        .expect("release matrix resolver");
+        .any(|command| command.contains(resolver));
+    assert!(invokes_resolver, "release workflow must invoke its configuration resolver");
+
+    let environment = serde_json::json!({
+        "GITHUB_REPOSITORY": "bijux/bijux-core",
+        "GITHUB_EVENT_NAME": "workflow_dispatch",
+        "INPUT_ENABLED_RAW": "true",
+        "INPUT_RELEASE_TAG": "v1.0.0",
+        "INPUT_BUILD_MATRIX_JSON": r#"[{"package_slug":"bijux-cli","package_dir":"crates/bijux-cli","artifacts_dir":"artifacts/cli"},{"package_slug":"bijux-dag","package_dir":"crates/bijux-dag","artifacts_dir":"artifacts/dag"}]"#,
+        "INPUT_PACKAGE_MATRIX_JSON": r#"[{"package_slug":"bijux-cli"},{"package_slug":"bijux-dag-core"}]"#,
+        "REPOSITORY_ALLOWED_PACKAGES": "bijux-dag-core"
+    });
+    let output = std::process::Command::new("python3")
+        .arg("-B")
+        .arg("-c")
+        .arg("import json, runpy, sys; print(json.dumps(runpy.run_path(sys.argv[1])['resolve'](json.loads(sys.argv[2]))))")
+        .arg(repo_root().join(resolver))
+        .arg(environment.to_string())
+        .output()
+        .expect("execute release configuration resolver");
     assert!(
-        !command.contains("filter_matrix \"${build_matrix_json}\" \"${allowed_packages}\""),
-        "release-ghcr must not filter the shared build matrix by the per-package GHCR allowlist"
+        output.status.success(),
+        "resolver failed: {}",
+        String::from_utf8_lossy(&output.stderr)
     );
-    assert!(
-        command.contains("package_matrix_json=\"$(filter_matrix"),
-        "release-ghcr should continue filtering the publish matrix by the GHCR allowlist"
+    let result: Value = serde_json::from_slice(&output.stdout).expect("resolver JSON");
+    assert_eq!(result["enabled"], "true", "the synthetic publication must be enabled");
+    let build: Value =
+        serde_json::from_str(result["build_matrix_json"].as_str().expect("build matrix"))
+            .expect("build matrix JSON");
+    let packages: Value =
+        serde_json::from_str(result["package_matrix_json"].as_str().expect("package matrix"))
+            .expect("package matrix JSON");
+    let slugs = |matrix: &Value| -> Vec<String> {
+        matrix
+            .as_array()
+            .expect("matrix array")
+            .iter()
+            .map(|row| row["package_slug"].as_str().expect("package slug").to_owned())
+            .collect()
+    };
+    assert_eq!(
+        slugs(&build),
+        ["bijux-cli", "bijux-dag"],
+        "shared build families must remain intact"
+    );
+    assert_eq!(
+        slugs(&packages),
+        ["bijux-dag-core"],
+        "the publication allowlist must filter package targets"
     );
 }
 

@@ -8,6 +8,7 @@ PACKAGE_ALIASES ?=
 
 ROOT_PACKAGE_TARGETS ?= test lint quality security api build sbom clean
 ROOT_TARGET_GROUPS_test ?= test
+ROOT_TARGET_TEST_COMPONENT_test ?= pytest
 ROOT_TARGET_GROUPS_lint ?= check
 ROOT_TARGET_GROUPS_quality ?= check
 ROOT_TARGET_GROUPS_security ?= check

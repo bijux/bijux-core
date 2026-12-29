@@ -35,7 +35,8 @@ TEST_COVERAGE_SOURCE      ?= $(TEST_SOURCE_PATHS)
 TEST_CLEAN_PATHS          ?=
 
 TEST_PYTHON               ?= $(if $(wildcard $(VENV_PYTHON)),$(abspath $(VENV_PYTHON)),$(if $(wildcard $(VENV)/bin/python),$(abspath $(VENV)/bin/python),$(PYTHON)))
-PYTEST                    ?= $(TEST_PYTHON) -m pytest
+BIJUX_GATE_PYTEST_SCRIPT   ?= $(MONOREPO_ROOT)/.bijux/shared/bijux-makes/scripts/gate_pytest.py
+PYTEST                    ?= $(if $(strip $(BIJUX_GATE_REPORT_DIR)),env BIJUX_GATE_PACKAGE="$(PROJECT_SLUG)" BIJUX_GATE_CONFIGURED_TEST_ROOTS="$(TEST_PATHS_ABS)" "$(TEST_PYTHON)" "$(BIJUX_GATE_PYTEST_SCRIPT)",$(TEST_PYTHON) -m pytest)
 PYTEST_CONFIG             ?= $(MONOREPO_ROOT)/configs/pytest.ini
 COVERAGE_CONFIG           ?= $(MONOREPO_ROOT)/configs/coveragerc.ini
 PYTEST_ROOTDIR            ?= $(MONOREPO_ROOT)

@@ -38,6 +38,10 @@ independent contract under `bijux-makes-py`.
 - `clean` refuses to remove paths outside the repository's `artifacts/`
   boundary.
 - Commands preserve nonzero exit status through logging pipelines.
+- Pinned-source gates require Bash, Git, Make, Python 3 and `ps`. Live
+  workers retain their execution lease; exited unreaped workers
+  do not. A completed worker can be repeated without discarding untracked
+  source or weakening source/artifact containment.
 
 ## Extension
 
@@ -63,6 +67,14 @@ BIJUX_CI_DOCS_TARGETS
 Repository-owned extensions may append durable domain targets to these variables
 before including `bijux.mk`. A configured target that does not exist is an error
 reported by Make.
+
+## Effective gate reports
+
+`gate-plan` and `gate-run` observe explicit `GATE_TARGETS` through the existing
+entrypoint. See [effective gate membership](gate_reporting/CONTRACT.md) for native
+selection, outcomes, package/crate and reusable artifact contracts. A passing fast
+lane, a pinned checkout and an API freeze check have distinct meanings; none
+establishes a release decision.
 
 ## Documentation
 
