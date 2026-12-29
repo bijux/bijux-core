@@ -14,7 +14,6 @@ watch:
   - docs
   - docs/assets
   - docs/overrides
-  - .bijux/shared/bijux-docs
   - mkdocs.yml
   - mkdocs.shared.yml
   - docs/automation
