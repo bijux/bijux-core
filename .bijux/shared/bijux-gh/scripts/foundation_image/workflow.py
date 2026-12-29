@@ -10,7 +10,7 @@ DOWNLOAD='actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333'
 ATTEST='actions/attest@1e69f48acb82d1966a394da916b4c1698aa569d6'
 BASE='artifacts/foundation-images/work'
 CLI='python3 -B "${FOUNDATION_SHARED_ROOT}/bijux-gh/scripts/foundation_image/cli.py" '
-PROMOTE="${{ inputs.operation == 'promote' && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' }}"
+PROMOTE="${{ (inputs.operation == 'bootstrap' || inputs.operation == 'promote') && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' }}"
 
 
 def checkout():
@@ -30,6 +30,22 @@ def download(name,path):
     return {'name':'Read '+name,'uses':DOWNLOAD,'with':{'name':name,'path':path}}
 
 
+def build_diagnostics(arch,path,suffix):
+    return {'name':'Retain failed '+arch.upper()+' build diagnostics','if':'${{ failure() }}','uses':UPLOAD,
+            'with':{'name':'foundation-image-failure-'+arch+'-'+suffix,
+                    'path':'\n'.join(path+'/'+name for name in (
+                        'failure.json','commands.json','builder.json','build-intent.json','*.stdout','*.stderr')),
+                    'if-no-files-found':'warn','retention-days':30}}
+
+
+def publication_diagnostics(suffix):
+    return {'name':'Retain failed promotion diagnostics','if':'${{ failure() }}','uses':UPLOAD,
+            'with':{'name':'foundation-image-promotion-failure-'+suffix,
+                    'path':'\n'.join(BASE+'/publication-diagnostics/'+name for name in (
+                        'promotion-failure.json','commands-status.json')),
+                    'if-no-files-found':'warn','retention-days':30}}
+
+
 def publication_environment(stage):
     return {'GH_TOKEN':'${{ github.token }}','FOUNDATION_INPUTS_JSON':'${{ toJSON(inputs) }}',
          'FOUNDATION_PUBLICATION_ENABLED':"${{ vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED || '' }}",
@@ -39,7 +55,7 @@ def publication_environment(stage):
          'PUBLICATION_REF':'${{ github.ref }}','PUBLICATION_ACTOR':'${{ github.actor }}',
          'PUBLICATION_ACTOR_ID':'${{ github.actor_id }}','PUBLICATION_TRIGGERING_ACTOR':'${{ github.triggering_actor }}',
          'PUBLICATION_CONTROLLER_ACTOR_ID':"${{ vars.BIJUX_PUBLICATION_ACTOR_ID || '' }}",
-         'PUBLICATION_COMMIT':'${{ inputs.accepted_commit }}','PUBLICATION_RUN_SHA':'${{ github.sha }}',
+         'PUBLICATION_COMMIT':'${{ github.sha }}' if stage=='release-mapping' else '${{ inputs.accepted_commit }}','PUBLICATION_RUN_SHA':'${{ github.sha }}',
          'PUBLICATION_WORKFLOW':contracts.WORKFLOW,'PUBLICATION_TAG':'${{ inputs.release_tag }}'}
 
 
@@ -60,6 +76,7 @@ def render():
             'if':"${{ inputs.operation == 'candidate' }}",'needs':['prepare'],
             'permissions':{'contents':'read'},'steps':[checkout(),download(request,BASE),
                 command('Build once and test exact platform payload','build --platform linux/'+arch+' --request '+BASE+'/request.json --output '+path),
+                build_diagnostics(arch,path,suffix),
                 upload('foundation-image-platform-'+arch+'-'+suffix,'\n'.join(path+'/'+name for name in (
                     'result.json','context.tar','image.tar','graph.json','qualification/qualification.json','source_version.json','payload.json','sbom.json')))]}
     jobs['assemble']={'name':'image / assemble','runs-on':'ubuntu-24.04','timeout-minutes':10,
@@ -81,17 +98,22 @@ def render():
     jobs['promote']={'name':'image / promote','runs-on':'ubuntu-24.04','timeout-minutes':15,
         'if':PROMOTE,'needs':['prepare'],'permissions':{'contents':'read','actions':'read','checks':'read','packages':'write'},
         'steps':[checkout(),guard('promotion'),command('Promote only the admitted tested digest','promote',
-            env=publication_environment('promotion')),upload('foundation-image-promotion-'+suffix,BASE+'/promotion/*')]}
+            env=publication_environment('promotion')),
+            publication_diagnostics(suffix),
+            {**upload('foundation-image-bootstrap-'+suffix,BASE+'/bootstrap/bootstrap.json'),'if':"${{ inputs.operation == 'bootstrap' }}"},
+            {**upload('foundation-image-promotion-'+suffix,BASE+'/promotion/*'),'if':"${{ inputs.operation == 'promote' }}"}]}
     jobs['release_origin']={'name':'image / release origin','runs-on':'ubuntu-24.04','timeout-minutes':15,
-        'if':"${{ inputs.operation == 'promote' && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' && needs.promote.result == 'success' }}",
+        'if':"${{ !cancelled() && needs.prepare.result == 'success' && (inputs.operation == 'repair-mapping' || (inputs.operation == 'promote' && needs.promote.result == 'success')) && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' }}",
         'needs':['prepare','promote'],'permissions':{'contents':'write','actions':'read','checks':'read','packages':'read','id-token':'write','attestations':'write'},
-        'steps':[checkout(),guard('release-mapping'),download('foundation-image-promotion-'+suffix,BASE+'/promotion'),
+        'steps':[checkout(),guard('release-mapping'),
+            {**download('foundation-image-promotion-'+suffix,BASE+'/promotion'),'if':"${{ inputs.operation == 'promote' }}"},
             command('Independently pull the public digest and compare with source','verify-release',env=publication_environment('release-mapping')),
             {'name':'Attest immutable release mapping','id':'attest','uses':ATTEST,'with':{'subject-path':BASE+'/release/mapping.json','show-summary':False}},
             {'name':'Retain maintained release signature','shell':'bash','env':{'BUNDLE_PATH':'${{ steps.attest.outputs.bundle-path }}'},
              'run':'set -euo pipefail\ncp -- "$BUNDLE_PATH" '+BASE+'/release/mapping.sigstore.json'},
             command('Publish immutable version mapping without replacement','publish-mapping',env=publication_environment('release-mapping')),
-            upload('foundation-image-release-origin-'+suffix,BASE+'/release/*')]}
+            {**upload('foundation-image-release-origin-'+suffix,'\n'.join(BASE+'/release/'+name for name in ('mapping.json','mapping.sigstore.json','source-inputs.json'))),
+             'if':"${{ always() && steps.attest.outcome == 'success' }}"}]}
     return {'name':'foundation executable image','on':{'workflow_dispatch':{'inputs':contracts.dispatch_inputs()}},
         'permissions':{'contents':'read'},'concurrency':{'group':'foundation-publication-${{ github.repository }}','cancel-in-progress':False},
         'env':{'PYTHONDONTWRITEBYTECODE':'1',

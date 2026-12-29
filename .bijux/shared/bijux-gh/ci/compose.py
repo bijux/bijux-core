@@ -161,6 +161,10 @@ env['PYTHONPATH']=str(Path('shared/bijux-ci').resolve())
 subprocess.run(['python3','-B','-m','bijux_ci.contracts.cli','discover','--output','artifacts/ci/discovery.json'],env=env,check=True)
 PY_DISCOVERY
 '''},upload('contract-discovery','artifacts/ci/discovery.json')]}
+    if include_github_policy:
+        checks['steps'][3]['env']['CONTRACT_UNIT_COMPACT']='1'
+        discovery['steps'][3]['run']=discovery['steps'][3]['run'].replace(
+            "'discover','--output'", "'discover','--compact','--output'")
     jobs['contract-discovery']=discovery
     jobs['diagram-dependency']={'name':'std / diagram dependency qualification','needs':'input-plan','runs-on':'ubuntu-24.04',
         'timeout-minutes':3,'container':{'image':PLAYWRIGHT_BASE_IMAGE},'permissions':{'contents':'read'},'steps':[

@@ -2,13 +2,16 @@
 from __future__ import annotations
 
 import os
+import hashlib
+import platform
+import stat
 from pathlib import Path
 import re
 import shutil
 import subprocess
 import sys
 
-from . import build, contracts, evidence, layout, proof_tools, provider
+from . import build, contracts, evidence, layout, mapping_recovery, proof_tools, provider
 
 CONTROLLER='bijux/bijux-iac'
 SOURCE_URL='https://github.com/'+CONTROLLER+'.git'
@@ -53,12 +56,56 @@ def request(environment):
     require(re.fullmatch(r'[1-9][0-9]*',identifier) and re.fullmatch(r'[1-9][0-9]*',owner),
             'native foundation numeric identity is unavailable')
     owned=contracts.profile(repository,int(identifier),int(owner))
-    normalized=contracts.inputs(evidence.decode(raw),repository,repository_id=owned['repository_id'])
+    observed=evidence.decode(raw)
+    # GitHub omits optional empty strings from its native inputs context. Only
+    # candidate-only empty promotion fields receive defaults at this boundary;
+    # the shared eight-field contract and all supplied values stay strict.
+    if observed.get('operation')=='candidate':
+        observed={**{name:'' for name in contracts.PROMOTION_FIELDS},**observed}
+    normalized=contracts.inputs(observed,repository,repository_id=owned['repository_id'],
+        signer_revision=environment.get('GITHUB_SHA') if observed.get('operation')=='repair-mapping' else None)
     require(environment.get('GITHUB_EVENT_NAME')=='workflow_dispatch'
             and environment.get('GITHUB_REF')=='refs/heads/main'
-            and environment.get('GITHUB_SHA')==normalized['source_revision'],
+            and environment.get('GITHUB_SHA')==mapping_recovery.signer_source(normalized),
             'image request must identify this actual manual main source')
     return normalized
+
+
+def install_verifier(controller_source,output):
+    """Acquire the one locked verifier through the independently installed source policy."""
+    require(platform.system()=='Linux' and platform.machine() in {'x86_64','amd64'},
+            'image proof bootstrap requires its native Linux AMD64 control runner')
+    module=controller_source/'scripts/publication/images/runtime.py'
+    require(module.is_file() and not module.is_symlink(),
+            'accepted controller lacks the supported verifier-only installer')
+    output=layout.fresh_directory(output)
+    child={'PATH':'/usr/local/bin:/usr/bin:/bin','LANG':'C','LC_ALL':'C',
+           'HOME':str(output),'PYTHONDONTWRITEBYTECODE':'1'}
+    raw,error,status=build.run_bounded([sys.executable,'-E','-s','-B','-m',
+        'scripts.publication.images.runtime','--verifier-only'],cwd=controller_source,env=child,timeout=120)
+    (output/'installer.stdout.json').write_bytes(raw);(output/'installer.stderr').write_bytes(error)
+    require(status==0 and 0<len(raw)<=contracts.MAX_EVIDENCE_BYTES,
+            'source-owned verifier acquisition failed; ambient executables are not a fallback')
+    result=evidence.decode(raw)
+    expected=controller_source/'artifacts/publication/runtime/linux_amd64/gh'
+    require(set(result)=={'schema_version','status','version','executable','executable_sha256','writer_grants'}
+            and type(result.get('schema_version')) is int and result['schema_version']==1
+            and result.get('status')=='verified' and result.get('version')==proof_tools.trust.VERIFIER_VERSION
+            and result.get('executable')==str(expected) and result.get('writer_grants') is False
+            and isinstance(result.get('executable_sha256'),str) and re.fullmatch(r'[a-f0-9]{64}',result['executable_sha256']),
+            'verifier installer returned an unexpected source/runtime identity')
+    require(expected==expected.resolve() and all(not p.is_symlink() for p in expected.parents),
+            'installed verifier cannot use a path alias')
+    with os.fdopen(os.open(expected,os.O_RDONLY|os.O_NOFOLLOW),'rb') as stream:
+        before=os.fstat(stream.fileno())
+        require(stat.S_ISREG(before.st_mode) and before.st_nlink==1 and 0<before.st_size<=128*1024*1024,
+                'installed verifier is not a bounded ordinary executable')
+        digest=hashlib.file_digest(stream,'sha256').hexdigest();after=os.fstat(stream.fileno())
+    final=expected.stat()
+    def identity(row):return row.st_dev,row.st_ino,row.st_size,row.st_mtime_ns,row.st_ctime_ns,row.st_nlink
+    require(identity(before)==identity(after)==identity(final) and digest==result['executable_sha256']
+            and os.access(expected,os.X_OK),'installed verifier bytes changed before qualification')
+    return str(expected)
 
 
 def admission(root,shared_root,environment,output):
@@ -66,12 +113,15 @@ def admission(root,shared_root,environment,output):
     require(environment.get('FOUNDATION_PUBLICATION_ENABLED')=='true',
             'foundation image publication is not activated by IaC')
     normalized=request(environment)
-    require(normalized['operation']=='promote','publisher admission cannot convert a candidate into a release')
+    require(normalized['operation'] in {'bootstrap','promote','repair-mapping'},'publisher admission cannot convert a candidate into a release')
     revision=environment.get('FOUNDATION_CONTROLLER_REVISION','');contracts.revision(revision)
     stage=environment.get('FOUNDATION_PUBLICATION_STAGE')
     require(stage in {'promotion','release-mapping'},'unsupported protected image operation stage')
+    require(stage!='release-mapping' or normalized['operation'] in {'promote','repair-mapping'},
+            'digest-only bootstrap cannot publish a release mapping')
+    require(normalized['operation']!='repair-mapping' or stage=='release-mapping',
+            'mapping repair cannot acquire image copy admission')
     output=layout.fresh_directory(output)
-    tools=proof_tools.prepare(output/'tools')
     # This exact source pin is an operator-installed policy input, never learned
     # from candidate metadata. The signed live claim then authenticates its actual
     # execution, target attempt, retained lease and complete source/action closure.
@@ -85,6 +135,8 @@ def admission(root,shared_root,environment,output):
     controller_source=checkout(output/'controller-source',CONTROLLER,revision)
     standard_revision=(controller_source/'.github/standards/bijux-std.sha').read_text().strip()
     contracts.revision(standard_revision)
+    require(normalized['operation']!='repair-mapping' or standard_revision==mapping_recovery.signer_source(normalized),
+            'installed controller and actual mapping signer use different accepted Std code')
     root=Path(root).absolute();shared_root=Path(shared_root).absolute()
     if (root/'shared')==shared_root:
         require(standard_revision==environment.get('GITHUB_SHA'),
@@ -97,6 +149,8 @@ def admission(root,shared_root,environment,output):
     module=controller_source/'scripts/publication/github/claims.py'
     require(module.is_file() and not module.is_symlink(),
             'accepted controller lacks the supported foundation-image claim verifier')
+    verifier=install_verifier(controller_source,output/'verifier-installation')
+    tools=proof_tools.prepare(output/'tools',gh=verifier)
     path=output/'request.json';path.write_bytes(evidence.canonical(normalized))
     run=environment.get('GITHUB_RUN_ID','');attempt=environment.get('GITHUB_RUN_ATTEMPT','')
     require(re.fullmatch(r'[1-9][0-9]*',run) and re.fullmatch(r'[1-9][0-9]*',attempt),
@@ -135,7 +189,7 @@ def reobserve(receipt,environment,output):
             'accepted controller or standard source changed before live claim observation')
     output=layout.fresh_directory(output)
     path=output/'request.json';path.write_bytes(evidence.canonical(normalized))
-    stage=environment.get('FOUNDATION_PUBLICATION_STAGE');purpose='copy' if stage=='promotion' else 'release-receipt'
+    stage=environment.get('FOUNDATION_PUBLICATION_STAGE');purpose=claim_purpose(receipt)
     require(stage==receipt['stage'],'publisher operation stage changed')
     command=[sys.executable,'-E','-s','-B','-m','scripts.publication.github.claims',
         '--controller-revision',receipt['controller_revision'],'--publisher-run',str(receipt['publisher_run_id']),
@@ -182,6 +236,13 @@ def resume(root,shared_root,environment):
     return receipt
 
 
+def claim_purpose(receipt):
+    if receipt['request']['operation']=='repair-mapping':
+        require(receipt['stage']=='release-mapping','mapping repair cannot request copy authority')
+        return 'mapping-repair'
+    return 'copy' if receipt['stage']=='promotion' else 'release-receipt'
+
+
 class ClaimSession:
     """One fixed accepted reader, bounded owned pipes and live write-boundary freshness."""
     def __init__(self,receipt,environment,output):
@@ -196,7 +257,7 @@ class ClaimSession:
                 and not git(standard,'status','--porcelain','--untracked-files=all'),
                 'accepted source changed before starting the live claim reader')
         path=self.output/'request.json';path.write_bytes(evidence.canonical(receipt['request']))
-        purpose='copy' if receipt['stage']=='promotion' else 'release-receipt'
+        purpose=claim_purpose(receipt)
         command=[sys.executable,'-E','-s','-B','-m','scripts.publication.github.claims',
             '--controller-revision',receipt['controller_revision'],'--publisher-run',str(receipt['publisher_run_id']),
             '--publisher-attempt',str(receipt['publisher_attempt']),'--standard-source',str(standard),
@@ -231,7 +292,7 @@ class ClaimSession:
         return evidence.decode(bytes(raw))
 
     def _verified(self,value,*,operation):
-        receipt=self.receipt;purpose='copy' if receipt['stage']=='promotion' else 'release-receipt'
+        receipt=self.receipt;purpose=claim_purpose(receipt)
         require(value.get('session_operation')==operation
                 and value.get('freshness')==('references-clock-current' if operation=='recheck' else 'native-source-current')
                 and value.get('status')=='verified' and value.get('request_sha256')==contracts.request_sha256(receipt['request'])

@@ -119,7 +119,7 @@ print(json.dumps(result,sort_keys=True))
 
 def qualify_layout(layout, *, expected_repository, expected_source, expected_version, expected_platforms, expected_index,
                    source_version, license_hashes, output, engine='docker', run_owned=None, source_observe=None,
-                   execution_platforms=None):
+                   execution_platforms=None, execution_images=None):
     """Require graph admission before loading an engine capability or executing bytes."""
     require(isinstance(expected_repository, str) and expected_repository in IMAGE_COMMANDS, 'qualification is limited to the two owning repositories')
     require(isinstance(expected_platforms, (list, tuple)) and expected_platforms
@@ -148,6 +148,13 @@ def qualify_layout(layout, *, expected_repository, expected_source, expected_ver
     graph = oci.inspect_layout(layout, expected_repository=expected_repository,
                                expected_source=expected_source, expected_version=expected_version,
                                expected_platforms=expected_platforms, expected_index=expected_index)
+    images = {name: graph['image_digest'] for name in selected}
+    if execution_images is not None:
+        require(isinstance(execution_images, dict) and set(execution_images) == set(selected)
+                and all(isinstance(execution_images[name], str) and execution_images[name] in {graph['platforms'][name]['configuration_digest'],
+                                                   graph['platforms'][name]['manifest_digest']} for name in selected),
+                'local execution identities must equal independently admitted platform manifest or configuration digests')
+        images = dict(execution_images)
     if run_owned is None:
         try:
             from consumer.runtime.engine import execute_owned
@@ -196,7 +203,7 @@ def qualify_layout(layout, *, expected_repository, expected_source, expected_ver
         require(not any(char in str(inputs) for char in ',\n\r\0'), 'qualification input mount has an unsafe delimiter')
         if licence_reader:
             create += ['--entrypoint', 'python']
-        create += [image, *argv]
+        create += [images[platform_name], *argv]
         started = time.monotonic()
         result = run_owned(engine, create)
         require(isinstance(result, tuple) and len(result) == 2, 'owned-container capability returned an invalid result')
@@ -205,6 +212,7 @@ def qualify_layout(layout, *, expected_repository, expected_source, expected_ver
                 'owned-container result is oversized or has an invalid exit status')
         (output / (name + '.stdout.json')).write_bytes(raw)
         observations.append({'name': name, 'platform': platform_name, 'create_argv': create,
+                             'execution_image': images[platform_name],
                              'exit_status': status, 'seconds': time.monotonic() - started,
                              'stdout_sha256': hashlib.sha256(raw).hexdigest(), 'input_hashes': before})
         (output / 'observations.json').write_bytes(canonical(observations))
@@ -281,6 +289,7 @@ def qualify_layout(layout, *, expected_repository, expected_source, expected_ver
                   'source_revision': expected_source, 'version': expected_version,
                   'image_digest': image, 'platforms': list(expected_platforms),
                   'executed_platforms': selected, 'all_platforms_executed': set(selected) == set(expected_platforms),
+                  'execution_images': images,
                   'oci_graph_sha256': hashlib.sha256(canonical(graph)).hexdigest(),
                   'source_version_sha256': hashlib.sha256(canonical(source_version)).hexdigest(),
                   'project_license_hashes': license_hashes, 'observations': observations,

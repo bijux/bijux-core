@@ -121,6 +121,33 @@ include their actual native run and attempt. The separate
 `vVERSION` tags; the OCI version remains `vVERSION` and still participates in the
 shared image/ORAS namespace collision guard.
 
+## Mapping-only recovery
+
+`repair-mapping` preserves the recorded Std 0.1.0 image, original promotion
+receipt and exact immutable mapping JSON. The original image source remains the
+`accepted_commit` input; the independently accepted current workflow source is a
+separate signer context, not a ninth dispatch input. The current source must have
+its own successful maintained source family. The live controller authenticates
+the original promotion claim and failed final signer, fresh public/version graph,
+current repair source and exact active repair run before issuing a mapping-only
+claim. The failed signer does not become a successful release origin.
+
+The existing seven-job workflow runs only preparation and release origin for
+repair. It performs no image build or registry copy. It observes the public image
+against the original source, recreates the same recorded mapping bytes and signs
+them in a fresh native execution. The dedicated mapping-only claim lasts at most
+600 seconds; ordinary copy claims and each live reader retain their 300-second
+bounds. Every asset write requires current native/source and claim checks.
+
+`release_assets.publish` verifies the existing tag and fixed recorded release ID.
+It never recreates a missing repair release, replaces an asset or retries a write.
+Normal release creation uses its positive provider acknowledgment and bounded
+reads of that exact release ID, allowing brief read-after-write visibility delays.
+A successful attestation's exact three public origin files are retained even if
+later asset publication fails. `mapping.verify` accepts a separately expected
+repair signer only for the recorded unchanged mapping; its default image-source
+signer requirement remains unchanged.
+
 ## Read-only controller adapters
 
 The finite factory also exposes `verification.candidate` and `census.paths` for
@@ -154,11 +181,41 @@ Promotion and mapping commands repeat the exact closed guard inputs rather than
 inheriting a previous step's environment. Whole-package concurrency is
 non-cancelling and covers the final signature/mapping work.
 
-An unavailable first namespace is never treated as empty. Under the current
-verified package claim, the publisher can upload only the tested content by digest,
-without assigning a version. A fresh authenticated complete tag catalogue must
-then positively establish absence before assigning the version. Conflicting ORAS
-or executable bytes refuse, and uncertainty remains held with no automatic retry.
+An unavailable first namespace is never treated as empty. The explicit `bootstrap`
+operation uses the existing eight inputs and a current verified package claim to
+upload only the tested content by digest. It never assigns a version or runs the
+release-mapping owner. Its terminal `bootstrap.json` reports
+`awaiting-public-visibility`, exact claim/request/publisher identities, and fresh
+authenticated version-tag absence. It does not claim public visibility or release
+the durable package lease.
+
+After that run finishes, the owner can change the package visibility using its
+reported settings URL. This pause does not consume a running copy claim's expiry
+window. A separate `promote` request must independently verify the exact digest's
+complete graph through a fresh credential-free registry reader before assigning
+the version. Namespace creation is unavailable in that operation. The controller
+must authenticate the prior successful bootstrap and its receipt, verify current
+public digest readability and authenticated tag absence, and retain its history
+before accounting for the old lease. A saved receipt, dispatch acknowledgment or
+expiry grants nothing. Conflicting ORAS or executable bytes refuse, and uncertainty
+remains held with no automatic retry. The exact M3 historical pre-copy classifier
+is unchanged; it does not classify later bootstrap or promotion failures.
+
+ORAS receives a separate transport layout: the exact tested parent-index bytes
+also exist as their digest-addressed blob, referenced by a one-subject wrapper.
+Every original blob is copied with its admitted hash, size and physical identity
+checked. The approved tool must resolve that exact local subject before any
+protected copy starts. This does not rebuild or change the published index.
+Downloaded ORAS wrappers are checked against that independent parent and its
+platform descriptors before normalization. Only an empty ordinary `ingest`
+directory may be removed; extra descriptors, unfinished ingestion and changed
+payload bytes remain refusals. The normal complete OCI verifier stays unchanged.
+
+A failed promotion retains two bounded public diagnostic files: a closed copy
+operation/stage, whether its protected command started, its finite exception kind
+and command status/counts. Raw command streams, credentials and private registry
+configuration are excluded. A last-copy `not-attempted` observation does not settle
+an earlier operation or authorize a retry.
 
 The independent release job uses a fresh credential-free pull of the final digest,
 verifies the complete two-platform graph and runs native AMD64 source parity. This
@@ -166,8 +223,19 @@ subset is explicitly partial; native ARM64 candidate execution is separate evide
 An image restricted to authenticated access cannot qualify public fork CI.
 The mapping and each attempt-specific signature are uploaded without replacement;
 no mutable latest alias or product Git tag is changed. A new recovery attempt needs
-a fresh protected claim and independently verified previous promotion, not reuse of
-an expired or earlier run-bound claim.
+a fresh protected claim and an independently verified terminal outcome, not reuse
+of an expired or earlier run-bound claim. Existing-tag recovery still refuses.
+
+The finite `api.recovery.pre_copy_refusal` classifier handles only the exact
+accepted source whose canonical parent was not digest-addressable by its locked
+ORAS command. It requires independently captured known source/tool/workflow bytes,
+the prior claim and failed publisher identities, and the complete unchanged
+candidate graph. Its result is a technical impossibility observation, explicitly
+neither provider authentication nor lease-release or retry authority. IaC must
+authenticate the original execution, signed claim, source and retained candidate,
+observe the current registry independently, and own any later settlement decision.
+The same finite API exposes the existing bounded `extract_layout` adapter; it does
+not introduce another archive format or weaken ordinary-file checks.
 
 The default publication flag and absent accepted controller pin keep writes held.
 Source controls, local images and a successful source PR do not establish a new
@@ -185,3 +253,31 @@ signatures. A new process, changed native attempt, expired copy window or uncert
 reader completion cannot inherit authority from a serialized result. The initial
 reader waits boundedly for the exact controller claim artifact and successful
 issuer, avoiding a race with the target job that the controller just dispatched.
+
+
+The guard verifies the independently installed controller source and its exact Std
+pin before running that source's fixed verifier-only installer. It does not assume
+the hosted runner's ambient GitHub CLI is the approved version. The installer uses
+its existing source-owned archive/executable lock, receives no token or private
+inputs, and returns a no-writer result bound to one physical executable hash. Only
+then does the guard qualify the parser and start the maintained claim reader.
+Missing accepted installer capability remains unavailable; no ambient fallback or
+duplicate verifier lock is introduced.
+
+Each candidate build owns a private `docker-container` Buildx builder from the
+immutable BuildKit image in `builder.lock.json`. It never selects or replaces the
+host's default builder. Builder metadata stays under the owning output, and only
+an acknowledged generated builder name may be removed. Uncertain creation or
+cleanup remains recorded rather than authorizing another build.
+
+The original OCI graph remains the tested and published subject. Local loading
+preserves that graph on a containerd image store; a classic Docker store receives
+a deterministic, tag-free import of the same config and layer bytes. The engine's
+manifest or config identity and executable configuration are checked before use.
+Qualification and payload records distinguish the physical execution identity
+from the OCI subject, without assigning a version tag or accepting a foreign ID.
+
+Failed platform jobs retain only named command/status, builder and build-intent
+diagnostics from their owned output. Runtime caches, credential homes and partial
+images are excluded. This uses the existing seven jobs and does not make a failed
+candidate eligible for publication.

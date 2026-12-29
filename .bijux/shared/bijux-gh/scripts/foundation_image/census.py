@@ -4,6 +4,7 @@ from pathlib import Path
 
 from . import contracts
 
+BUILD_INPUTS = ('builder.py', 'builder.lock.json', 'local_image.py')
 
 def paths(repository,tree_paths):
     contracts.profile(repository)
@@ -14,6 +15,7 @@ def paths(repository,tree_paths):
            shared+'/shared-dir-sha256.txt',shared+'/bijux-gh/ci/native.py',
            shared+'/bijux-gh/scripts/publication_admission.py',shared+'/bijux-checks/bijux-std.py',
            *(shared+'/bijux-ci/bijux_ci/runtime/'+p for p in ('__init__.py','bootstrap.py','toolchain.py','supply.lock.json'))}
+    fixed.update(shared+'/bijux-gh/scripts/foundation_image/'+name for name in BUILD_INPUTS)
     if repository=='bijux/bijux-std':
         prefixes+=('images/standards/',)
         fixed|={'LICENSE','NOTICE'}

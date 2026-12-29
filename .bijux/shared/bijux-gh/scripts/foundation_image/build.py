@@ -17,7 +17,7 @@ import subprocess
 import time
 
 from consumer import source as git_source
-from . import contracts, evidence, layout, oci, payload, qualification
+from . import builder, contracts, evidence, layout, local_image, oci, payload, qualification
 from .source import captured
 
 MAX_COMMAND_BYTES = 32 * 1024 * 1024
@@ -70,7 +70,8 @@ def admit_source(root, request):
     require(git_source.git(root, 'rev-parse', '--show-toplevel').decode().strip() == str(root),
             'image source must be the exact physical repository root')
     origins = git_source.git(root, 'config', '--null', '--get-all', 'remote.origin.url')
-    require(origins in ((('https://github.com/' + request['repository'] + '.git') + '\0').encode(),
+    require(origins in ((('https://github.com/' + request['repository']) + '\0').encode(),
+                        (('https://github.com/' + request['repository'] + '.git') + '\0').encode(),
                         (('git@github.com:' + request['repository'] + '.git') + '\0').encode()),
             'image source requires one exact canonical owning origin')
     require(not git_source.git(root, 'status', '--porcelain', '--untracked-files=no'),
@@ -111,12 +112,17 @@ def build_platform(source_root, request, platform, output, *, engine='docker', r
                    if key in {'PATH', 'HOME', 'LANG', 'LC_ALL', 'TMPDIR', 'DOCKER_HOST', 'DOCKER_CONTEXT', 'DOCKER_CONFIG'}}
     environment['PYTHONDONTWRITEBYTECODE'] = '1'
     output.mkdir(parents=True)
+    environment['BUILDX_CONFIG'] = str(output / 'buildx')
+    (output / 'buildx').mkdir(mode=0o700)
     records = [];operation = 'tool-versions';build_attempted = False
 
-    def run(name, argv, *, expected_status=0, timeout=COMMAND_TIMEOUT):
+    def run(name, argv, *, expected_status=0, timeout=COMMAND_TIMEOUT, check_source=True, retain_operation=True):
         nonlocal operation
-        operation = name;started = time.monotonic()
-        require(admit_source(root, request) == before, 'accepted source changed before a build command')
+        if retain_operation:
+            operation = name
+        started = time.monotonic()
+        if check_source:
+            require(admit_source(root, request) == before, 'accepted source changed before a build command')
         try:
             result = runner(list(argv), cwd=root, env=dict(environment), timeout=timeout)
         except BaseException as error:
@@ -184,15 +190,17 @@ def build_platform(source_root, request, platform, output, *, engine='docker', r
             layout.archive(context, context_archive)
         oci.ordinary(context / 'Dockerfile')
         metadata_path = output / 'build-metadata.json';image_archive = output / 'image.tar'
-        build_arguments = [executable, 'buildx', 'build', '--platform', platform, '--provenance=false', '--sbom=false',
-                           '--network=none', '--metadata-file', str(metadata_path),
-                           '--output', 'type=oci,dest=' + str(image_archive), str(context)]
-        require(admit_source(root, request) == before, 'accepted source changed before image construction')
-        build_attempted = True
-        (output / 'build-intent.json').write_bytes(evidence.canonical({'schema_version': 1, 'state': 'attempted',
-            'source_revision': request['source_revision'], 'platform': platform, 'argv': build_arguments,
-            'retry_allowed': False}))
-        run('build-image', build_arguments, timeout=BUILD_TIMEOUT)
+        with builder.Owned(executable, run, output) as owned_builder:
+            build_arguments = [executable, 'buildx', 'build', '--builder', owned_builder.name,
+                               '--platform', platform, '--provenance=false', '--sbom=false',
+                               '--network=none', '--metadata-file', str(metadata_path),
+                               '--output', 'type=oci,dest=' + str(image_archive), str(context)]
+            require(admit_source(root, request) == before, 'accepted source changed before image construction')
+            build_attempted = True
+            (output / 'build-intent.json').write_bytes(evidence.canonical({'schema_version': 1, 'state': 'attempted',
+                'source_revision': request['source_revision'], 'platform': platform, 'argv': build_arguments,
+                'retry_allowed': False}))
+            run('build-image', build_arguments, timeout=BUILD_TIMEOUT)
         metadata_body, _ = captured(metadata_path);metadata = evidence.decode(metadata_body)
         image_digest = metadata.get('containerimage.digest');contracts.digest(image_digest)
         image_layout = layout.extract(image_archive, output / 'layout')
@@ -200,7 +208,8 @@ def build_platform(source_root, request, platform, output, *, engine='docker', r
             expected_version=request['version'], expected_platforms=[platform], expected_index=image_digest)
         (output / 'graph.json').write_bytes(evidence.canonical(graph))
         # Independent Buildx metadata and complete graph admission precede any load/execution.
-        run('load-image', [executable, 'load', '--input', str(image_archive)])
+        execution_images = local_image.load(image_layout, graph, [platform], output / 'docker-image.tar',
+                                             engine=executable, run=run)
         licences = {}
         for path in owned['license_paths']:
             body, _ = captured(root / Path(path).name)
@@ -209,12 +218,14 @@ def build_platform(source_root, request, platform, output, *, engine='docker', r
         qualified = qualification.qualify_layout(image_layout, expected_repository=request['repository'],
             expected_source=request['source_revision'], expected_version=request['version'], expected_platforms=[platform],
             expected_index=image_digest, source_version=source_version, license_hashes=licences,
-            output=output / 'qualification', engine=executable, run_owned=run_owned, source_observe=source_observe)
+            output=output / 'qualification', engine=executable, run_owned=run_owned, source_observe=source_observe,
+            execution_images=execution_images)
         require(qualified.get('status') == 'qualified' and qualified.get('source_plan_parity_verified') is True,
                 'exact platform candidate did not qualify against independent source')
         operation = 'payload'
         observed = payload.observe(image_digest, platform, repository=request['repository'], source_revision=request['source_revision'],
-                                   version=request['version'], engine=executable, run_owned=run_owned)
+                                   version=request['version'], engine=executable, run_owned=run_owned,
+                                   execution_image=execution_images[platform])
         (output / 'payload.json').write_bytes(evidence.canonical(observed))
         (output / 'sbom.json').write_bytes(evidence.canonical(observed['sbom']))
         require(admit_source(root, request) == before, 'accepted source checkout changed during the build')
@@ -231,8 +242,9 @@ def build_platform(source_root, request, platform, output, *, engine='docker', r
                   'source_revision': request['source_revision'], 'version': request['version'], 'platform': platform,
                   'image_digest': image_digest, 'platform_manifest': graph['platforms'][platform]['manifest_digest'],
                   'context_sha256': descriptors['context']['sha256'], 'layout': 'layout', 'files': descriptors, 'commands': records,
-                  'tools': {'docker': docker_version, 'buildx': buildx_version}, 'source_identity': before,
+                  'tools': {'docker': docker_version, 'buildx': buildx_version, 'builder': dict(owned_builder.record)}, 'source_identity': before,
                   'build_invocations': 1, 'executed_subject_digest': image_digest, 'native_execution_claim': False,
+                  'execution_image_id': execution_images[platform],
                   'final_multi_platform_index_executed': False, 'registry_publication': False, 'retry_allowed': False}
         (output / 'result.json').write_bytes(evidence.canonical(result))
         return result
