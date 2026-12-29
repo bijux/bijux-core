@@ -4,13 +4,15 @@
     "workflow_dispatch": {
       "inputs": {
         "operation": {
-          "description": "Build/test a read-only candidate or request admitted promotion without rebuilding",
+          "description": "Build/test, bootstrap, promote, or repair only the recorded immutable mapping without image writes",
           "type": "choice",
           "required": true,
           "default": "candidate",
           "options": [
             "candidate",
-            "promote"
+            "bootstrap",
+            "promote",
+            "repair-mapping"
           ]
         },
         "accepted_commit": {
@@ -24,25 +26,25 @@
           "required": true
         },
         "candidate_run": {
-          "description": "Exact completed candidate workflow run; promotion only",
+          "description": "Exact completed candidate workflow run; bootstrap/promotion only",
           "type": "string",
           "required": false,
           "default": ""
         },
         "candidate_attempt": {
-          "description": "Exact completed candidate attempt; promotion only",
+          "description": "Exact completed candidate attempt; bootstrap/promotion only",
           "type": "string",
           "required": false,
           "default": ""
         },
         "image_digest": {
-          "description": "Exact tested OCI index or platform-leaf digest; promotion only",
+          "description": "Exact tested OCI index or platform-leaf digest; bootstrap/promotion only",
           "type": "string",
           "required": false,
           "default": ""
         },
         "platform_manifests_json": {
-          "description": "Complete platform-to-manifest map; promotion only",
+          "description": "Complete platform-to-manifest map; bootstrap/promotion only",
           "type": "string",
           "required": false,
           "default": ""
@@ -141,6 +143,17 @@
           "run": "python3 -B \"${FOUNDATION_SHARED_ROOT}/bijux-gh/scripts/foundation_image/cli.py\" build --platform linux/amd64 --request artifacts/foundation-images/work/request.json --output artifacts/foundation-images/work/linux-amd64"
         },
         {
+          "name": "Retain failed AMD64 build diagnostics",
+          "if": "${{ failure() }}",
+          "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+          "with": {
+            "name": "foundation-image-failure-amd64-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "artifacts/foundation-images/work/linux-amd64/failure.json\nartifacts/foundation-images/work/linux-amd64/commands.json\nartifacts/foundation-images/work/linux-amd64/builder.json\nartifacts/foundation-images/work/linux-amd64/build-intent.json\nartifacts/foundation-images/work/linux-amd64/*.stdout\nartifacts/foundation-images/work/linux-amd64/*.stderr",
+            "if-no-files-found": "warn",
+            "retention-days": 30
+          }
+        },
+        {
           "name": "Retain foundation-image-platform-amd64-${{ github.run_id }}-${{ github.run_attempt }}",
           "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
           "with": {
@@ -185,6 +198,17 @@
           "name": "Build once and test exact platform payload",
           "shell": "bash",
           "run": "python3 -B \"${FOUNDATION_SHARED_ROOT}/bijux-gh/scripts/foundation_image/cli.py\" build --platform linux/arm64 --request artifacts/foundation-images/work/request.json --output artifacts/foundation-images/work/linux-arm64"
+        },
+        {
+          "name": "Retain failed ARM64 build diagnostics",
+          "if": "${{ failure() }}",
+          "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+          "with": {
+            "name": "foundation-image-failure-arm64-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "artifacts/foundation-images/work/linux-arm64/failure.json\nartifacts/foundation-images/work/linux-arm64/commands.json\nartifacts/foundation-images/work/linux-arm64/builder.json\nartifacts/foundation-images/work/linux-arm64/build-intent.json\nartifacts/foundation-images/work/linux-arm64/*.stdout\nartifacts/foundation-images/work/linux-arm64/*.stderr",
+            "if-no-files-found": "warn",
+            "retention-days": 30
+          }
         },
         {
           "name": "Retain foundation-image-platform-arm64-${{ github.run_id }}-${{ github.run_attempt }}",
@@ -353,7 +377,7 @@
       "name": "image / promote",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 15,
-      "if": "${{ inputs.operation == 'promote' && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' }}",
+      "if": "${{ (inputs.operation == 'bootstrap' || inputs.operation == 'promote') && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' }}",
       "needs": [
         "prepare"
       ],
@@ -420,6 +444,28 @@
           }
         },
         {
+          "name": "Retain failed promotion diagnostics",
+          "if": "${{ failure() }}",
+          "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+          "with": {
+            "name": "foundation-image-promotion-failure-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "artifacts/foundation-images/work/publication-diagnostics/promotion-failure.json\nartifacts/foundation-images/work/publication-diagnostics/commands-status.json",
+            "if-no-files-found": "warn",
+            "retention-days": 30
+          }
+        },
+        {
+          "name": "Retain foundation-image-bootstrap-${{ github.run_id }}-${{ github.run_attempt }}",
+          "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
+          "with": {
+            "name": "foundation-image-bootstrap-${{ github.run_id }}-${{ github.run_attempt }}",
+            "path": "artifacts/foundation-images/work/bootstrap/bootstrap.json",
+            "if-no-files-found": "error",
+            "retention-days": 30
+          },
+          "if": "${{ inputs.operation == 'bootstrap' }}"
+        },
+        {
           "name": "Retain foundation-image-promotion-${{ github.run_id }}-${{ github.run_attempt }}",
           "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
           "with": {
@@ -427,7 +473,8 @@
             "path": "artifacts/foundation-images/work/promotion/*",
             "if-no-files-found": "error",
             "retention-days": 30
-          }
+          },
+          "if": "${{ inputs.operation == 'promote' }}"
         }
       ]
     },
@@ -435,7 +482,7 @@
       "name": "image / release origin",
       "runs-on": "ubuntu-24.04",
       "timeout-minutes": 15,
-      "if": "${{ inputs.operation == 'promote' && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' && needs.promote.result == 'success' }}",
+      "if": "${{ !cancelled() && needs.prepare.result == 'success' && (inputs.operation == 'repair-mapping' || (inputs.operation == 'promote' && needs.promote.result == 'success')) && vars.BIJUX_FOUNDATION_IMAGE_PUBLICATION_ENABLED == 'true' }}",
       "needs": [
         "prepare",
         "promote"
@@ -475,7 +522,7 @@
             "PUBLICATION_ACTOR_ID": "${{ github.actor_id }}",
             "PUBLICATION_TRIGGERING_ACTOR": "${{ github.triggering_actor }}",
             "PUBLICATION_CONTROLLER_ACTOR_ID": "${{ vars.BIJUX_PUBLICATION_ACTOR_ID || '' }}",
-            "PUBLICATION_COMMIT": "${{ inputs.accepted_commit }}",
+            "PUBLICATION_COMMIT": "${{ github.sha }}",
             "PUBLICATION_RUN_SHA": "${{ github.sha }}",
             "PUBLICATION_WORKFLOW": "release-foundation-image",
             "PUBLICATION_TAG": "${{ inputs.release_tag }}"
@@ -487,7 +534,8 @@
           "with": {
             "name": "foundation-image-promotion-${{ github.run_id }}-${{ github.run_attempt }}",
             "path": "artifacts/foundation-images/work/promotion"
-          }
+          },
+          "if": "${{ inputs.operation == 'promote' }}"
         },
         {
           "name": "Independently pull the public digest and compare with source",
@@ -506,7 +554,7 @@
             "PUBLICATION_ACTOR_ID": "${{ github.actor_id }}",
             "PUBLICATION_TRIGGERING_ACTOR": "${{ github.triggering_actor }}",
             "PUBLICATION_CONTROLLER_ACTOR_ID": "${{ vars.BIJUX_PUBLICATION_ACTOR_ID || '' }}",
-            "PUBLICATION_COMMIT": "${{ inputs.accepted_commit }}",
+            "PUBLICATION_COMMIT": "${{ github.sha }}",
             "PUBLICATION_RUN_SHA": "${{ github.sha }}",
             "PUBLICATION_WORKFLOW": "release-foundation-image",
             "PUBLICATION_TAG": "${{ inputs.release_tag }}"
@@ -546,7 +594,7 @@
             "PUBLICATION_ACTOR_ID": "${{ github.actor_id }}",
             "PUBLICATION_TRIGGERING_ACTOR": "${{ github.triggering_actor }}",
             "PUBLICATION_CONTROLLER_ACTOR_ID": "${{ vars.BIJUX_PUBLICATION_ACTOR_ID || '' }}",
-            "PUBLICATION_COMMIT": "${{ inputs.accepted_commit }}",
+            "PUBLICATION_COMMIT": "${{ github.sha }}",
             "PUBLICATION_RUN_SHA": "${{ github.sha }}",
             "PUBLICATION_WORKFLOW": "release-foundation-image",
             "PUBLICATION_TAG": "${{ inputs.release_tag }}"
@@ -557,10 +605,11 @@
           "uses": "actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f",
           "with": {
             "name": "foundation-image-release-origin-${{ github.run_id }}-${{ github.run_attempt }}",
-            "path": "artifacts/foundation-images/work/release/*",
+            "path": "artifacts/foundation-images/work/release/mapping.json\nartifacts/foundation-images/work/release/mapping.sigstore.json\nartifacts/foundation-images/work/release/source-inputs.json",
             "if-no-files-found": "error",
             "retention-days": 30
-          }
+          },
+          "if": "${{ always() && steps.attest.outcome == 'success' }}"
         }
       ]
     }

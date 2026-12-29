@@ -78,6 +78,11 @@ def platform_result(directory, request, platform):
             and graph.get('image_digest') == image and isinstance(graph.get('platforms'), dict)
             and set(graph['platforms']) == {platform} and graph['platforms'][platform].get('manifest_digest') == leaf,
             'platform graph differs from the tested image subject')
+    execution_image = contracts.digest(result.get('execution_image_id', image))
+    require(execution_image in {image, leaf, graph['platforms'][platform].get('configuration_digest')}
+            and qualified.get('execution_images', {platform: image}) == {platform: execution_image}
+            and payload.get('execution_image', image) == execution_image,
+            'platform physical execution identity differs from its admitted graph')
     require(qualified.get('status') == 'qualified' and qualified.get('source_plan_parity_verified') is True
             and qualified.get('repository') == request['repository'] and qualified.get('source_revision') == request['source_revision']
             and qualified.get('version') == request['version'] and qualified.get('image_digest') == image
@@ -107,6 +112,10 @@ def platform_result(directory, request, platform):
             and {row.get('name') for row in source_observations} == {prefix + '-' + name for name in parity},
             'platform qualification lacks independent source observations')
     images = {row['name']: row for row in observations}
+    require(all(row.get('execution_image', image) == execution_image
+                and ('create_argv' not in row or (isinstance(row['create_argv'], list)
+                     and row['create_argv'].count(execution_image) == 1)) for row in observations),
+            'platform observations do not bind the actual immutable execution identity')
     for row in source_observations:
         command = row['name'].removeprefix(prefix + '-')
         require(row.get('command') == command and type(row.get('exit_status')) is int
@@ -206,6 +215,7 @@ def assemble(request, platform_outputs, output, *, producer):
                      'source_plan_parity_verified': True, 'parent_index_verified': True,
                      'parent_index_executed': False,
                      'platform_executions': {platform: {'executed_subject_digest': row['result']['executed_subject_digest'],
+                         'execution_image_id': row['result'].get('execution_image_id', row['result']['image_digest']),
                          'platform_manifest': row['result']['platform_manifest'],
                          'qualification_sha256': evidence.sha256(evidence.canonical(row['qualification']))}
                          for platform, row in rows.items()}}

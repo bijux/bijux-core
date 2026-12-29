@@ -198,10 +198,11 @@ def sbom_for(repository, source, version, platform, packages, distributions, pyt
             'components': sorted(components, key=lambda row: row['bom-ref'])}
 
 
-def observe(image_digest, platform, *, repository, source_revision, version, engine='docker', run_owned=None):
+def observe(image_digest, platform, *, repository, source_revision, version, engine='docker', run_owned=None, execution_image=None):
     """Caller-proven graph/configuration precedes this readonly runtime observation."""
     owned = contracts.profile(repository)
     runtime.digest(image_digest);runtime.revision(source_revision)
+    execution_image = image_digest if execution_image is None else runtime.digest(execution_image)
     require(platform in owned['platforms'], 'payload observation platform is unsupported')
     require(isinstance(version, str) and re.fullmatch(r'(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)', version),
             'payload observation version is not an exact stable semantic version')
@@ -217,7 +218,7 @@ def observe(image_digest, platform, *, repository, source_revision, version, eng
     arguments = ['create', '--pull=never', '--platform', platform, '--network=none', '--read-only',
                  '--cap-drop=ALL', '--security-opt=no-new-privileges', '--pids-limit=64', '--memory=512m',
                  '--cpus=2', '--user=65532:65532', '--tmpfs', '/tmp:rw,noexec,nosuid,nodev,size=16m',
-                 '--entrypoint', 'python', image_digest, '-I', '-c', READER,
+                 '--entrypoint', 'python', execution_image, '-I', '-c', READER,
                  canonical(COMMANDS).decode(), canonical(MODULES).decode(), ROOTS[repository]]
     started = time.monotonic();result = run_owned(engine, arguments)
     require(isinstance(result, tuple) and len(result) == 2 and type(result[1]) is int and result[1] == 0,
@@ -247,7 +248,7 @@ def observe(image_digest, platform, *, repository, source_revision, version, eng
     source_data = source_census(value['source_data'], repository)
     sbom = sbom_for(repository, source_revision, version, platform, packages, distributions, python, source_data)
     return {'schema_version': 1, 'status': 'observed', 'repository': repository, 'source_revision': source_revision,
-            'version': version, 'image_digest': image_digest, 'platform': platform, 'python': python,
+            'version': version, 'image_digest': image_digest, 'execution_image': execution_image, 'platform': platform, 'python': python,
             'apk_database_sha256': hashlib.sha256(value['apk_database'].encode()).hexdigest(),
             'apk_packages': packages, 'python_distributions': distributions, 'forbidden_runtime': forbidden,
             'source_data': source_data, 'sbom': sbom, 'sbom_sha256': hashlib.sha256(canonical(sbom)).hexdigest(),

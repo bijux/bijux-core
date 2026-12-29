@@ -1,5 +1,11 @@
 # Changelog
 
+### [#249](https://github.com/bijux/bijux-core/pull/249) — publish documentation from UI
+
+- Select the accepted UI v1 renderer for documentation publication.
+- Refresh managed standards from the accepted Std source while retaining the historical docs pin.
+- Qualify Core's UI-based build and publication checks without deployment.
+
 ### [#248](https://github.com/bijux/bijux-core/pull/248) — qualify core dependencies
 
 - Update compatible Rust locks and documentation dependencies.
