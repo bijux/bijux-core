@@ -103,13 +103,19 @@ def report(expected,native,*,source,discovery,repeated_discovery,partitions,fron
     validate_discovery(repeated_discovery,source,
                        compact=all(row['schema_version']==2 for row in partitions))
     require(discovery==repeated_discovery,'Report discovery differs from the independently retained owner')
-    require(isinstance(frontend,dict) and frontend.get('status')=='passed'
-            and frontend.get('source_identity',{}).get('head')==source
-            and type(frontend.get('executed_cases')) is int and frontend['executed_cases']>0
-            and isinstance(frontend.get('expected_case_ids'),list)
-            and frontend['expected_case_ids']==frontend.get('executed_case_ids')
-            and len(frontend['expected_case_ids'])==frontend['executed_cases'],
-            'Complete source-bound independently inventoried frontend cases are required')
+    require(all(type(row.get('frontend')) is bool for row in expected.values()),
+            'Each accepted native owner must declare its frontend responsibility')
+    if any(row['frontend'] for row in expected.values()):
+        require(isinstance(frontend,dict) and frontend.get('status')=='passed'
+                and frontend.get('source_identity',{}).get('head')==source
+                and type(frontend.get('executed_cases')) is int and frontend['executed_cases']>0
+                and isinstance(frontend.get('expected_case_ids'),list)
+                and frontend['expected_case_ids']==frontend.get('executed_case_ids')
+                and len(frontend['expected_case_ids'])==frontend['executed_cases'],
+                'Complete source-bound independently inventoried frontend cases are required')
+    else:
+        require(frontend is None, 'Standards-only reports cannot claim frontend evidence')
+        frontend={'status':'not-owned'}
     return {'schema_version':1,'validation':'passed','report_completion':'pending','origin_verification':'unavailable',
             'tested_source':source,'native_run_id':native['run']['id'],'native_attempt':native['run']['run_attempt'],
             'native_head_sha':native['run']['head_sha'],'unit_coverage':units,'frontend_coverage':frontend,

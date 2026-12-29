@@ -100,6 +100,8 @@ def capture_sources(source_root: Path) -> dict[str, bytes]:
     paths.update(entry["source"] for entry in manifest["workflow_inventory"]["managed_workflows"])
     # Std's canonical authored workflow stays authoritative when its runtime projection changes.
     paths.update(AUTHORED_WORKFLOW_SOURCES.values())
+    # Bind the exact historical reusable callee independently of its next source.
+    paths.add(f"{SNAPSHOT_DIRECTORY}/accepted-producer-signing.yml")
     standard = next(entry for entry in manifest['repositories'] if entry['name'] == 'bijux-std')
     owned = standard.get('repository_owned_workflows', [])
     if (not isinstance(owned, list) or any(not isinstance(path, str) for path in owned)
