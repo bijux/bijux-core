@@ -621,6 +621,7 @@ def main() -> None:
             reviewed[PIN_PATH] = ((source_identity["head"] + "\n").encode(), False)
             if args.couple_docs_pin:
                 reviewed[DOCS_PIN_PATH] = ((source_identity["head"] + "\n").encode(), False)
+        safety.admit_reviewed_bytes(identities[repo]["root"], reviewed)
         reviewed_plans[repo] = reviewed
     std_sha = run(["git", "rev-parse", "HEAD"], cwd=STD_REPO)
     WORKFLOW_EXECUTION.validate_source_snapshots(STD_REPO)
