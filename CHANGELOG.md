@@ -1,5 +1,11 @@
 # Changelog
 
+### [#250](https://github.com/bijux/bijux-core/pull/250) — remove the vendored standards renderer
+
+- Run local documentation synchronization and contract checks from the accepted UI source.
+- Remove the vendored Std docs tree and its obsolete MkDocs watch path.
+- Keep standard checks and explicit legacy component selection available.
+
 ### [#249](https://github.com/bijux/bijux-core/pull/249) — publish documentation from UI
 
 - Select the accepted UI v1 renderer for documentation publication.
