@@ -1,1 +1,0 @@
-"""Bijux documentation configuration contracts."""
