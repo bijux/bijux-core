@@ -11,6 +11,9 @@ case "${command_name}" in
 esac
 
 require_tool() {
+  if [[ -n "${BIJUX_GATE_REPORT_DIR:-}" ]]; then
+    python3 "${BIJUX_GATE_TOOL_SCRIPT}" "$1" || return $?
+  fi
   if ! command -v "$1" >/dev/null 2>&1; then
     echo "required tool is unavailable: $1" >&2
     exit 1
@@ -174,7 +177,22 @@ run_nextest() {
 
   args=(
     cargo nextest run
-    --workspace
+  )
+  if [[ -n "${RUST_TEST_PACKAGES:-}" ]]; then
+    if [[ -n "${RUST_TEST_EXCLUDE_PACKAGES:-}" ]]; then
+      echo "Explicit Rust packages and workspace exclusions cannot be combined" >&2
+      return 2
+    fi
+    read -r -a selected_packages <<<"${RUST_TEST_PACKAGES}"
+    for package in "${selected_packages[@]}"; do args+=(-p "${package}"); done
+  else
+    args+=(--workspace)
+    if [[ -n "${RUST_TEST_EXCLUDE_PACKAGES:-}" ]]; then
+      read -r -a excluded_packages <<<"${RUST_TEST_EXCLUDE_PACKAGES}"
+      for package in "${excluded_packages[@]}"; do args+=(--exclude "${package}"); done
+    fi
+  fi
+  args+=(
     --all-features
     "${locked_args[@]}"
     --config-file "${NEXTEST_CONFIG_FILE}"
@@ -191,6 +209,11 @@ run_nextest() {
   fi
   if [[ -n "${threads}" ]]; then
     args+=(-j "${threads}")
+  fi
+  if [[ -n "${BIJUX_GATE_REPORT_DIR:-}" ]]; then
+    require_tool python3
+    require_file "${BIJUX_GATE_NEXTEST_SCRIPT}"
+    args=(python3 "${BIJUX_GATE_NEXTEST_SCRIPT}" "${args[@]}")
   fi
 
   printf 'run: %s\n' "${args[*]}"

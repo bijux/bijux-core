@@ -1900,9 +1900,9 @@ Exhibit B - "Incompatible With Secondary Licenses" Notice
 
 -----
 
-Package: es-toolkit@1.52.0
+Package: es-toolkit@1.54.0
 License: MIT
-Source: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.52.0.tgz
+Source: https://registry.npmjs.org/es-toolkit/-/es-toolkit-1.54.0.tgz
 
 LICENSE
 MIT License

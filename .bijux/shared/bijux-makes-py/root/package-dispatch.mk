@@ -4,6 +4,10 @@ ROOT_SHARED_CHECK_OVERRIDES := \
 	PYTHON="$(abspath $(ROOT_CHECK_PYTHON))" \
 	ACT="$(abspath $(ROOT_CHECK_VENV))/bin"
 
+BIJUX_PY_ROOT_DISPATCH := 1
+ROOT_PACKAGE_CLEANUP_TARGET ?= clean-root-artifacts
+ROOT_PACKAGE_SHARED_ENV_TARGET ?= root-check-env
+
 define ROOT_PACKAGE_CONTEXT_OVERRIDES
 MONOREPO_ROOT="$(abspath $(MONOREPO_ROOT))" \
 ROOT_MAKE_DIR="$(abspath $(ROOT_MAKE_DIR))" \
@@ -30,10 +34,10 @@ define run_root_package_target
 	  package_list="$(2)"; \
 	fi; \
 	mkdir -p "$(ROOT_ARTIFACTS_DIR)"; \
-	cleanup() { $(MAKE) clean-root-artifacts >/dev/null; }; \
+	cleanup() { $(MAKE) "$(ROOT_PACKAGE_CLEANUP_TARGET)" >/dev/null; }; \
 	trap cleanup EXIT; \
 	if [ "$(3)" = "1" ]; then \
-	  $(MAKE) root-check-env >/dev/null; \
+	  $(MAKE) "$(ROOT_PACKAGE_SHARED_ENV_TARGET)" >/dev/null; \
 	fi; \
 	failures=""; \
 	for package in $$package_list; do \

@@ -3,6 +3,7 @@ set -euo pipefail
 
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 repo_root="$(git rev-parse --show-toplevel 2>/dev/null || pwd)"
+bash "${script_dir}/scripts/assert-index-visibility.sh" "${repo_root}"
 source "${script_dir}/scripts/standard-source-layout.sh"
 in_bijux_std_repo=0
 if is_standard_source_checkout "${repo_root}"; then in_bijux_std_repo=1; fi
@@ -35,7 +36,11 @@ read_directories() {
 }
 
 read_selected_directories() {
-  "${directory_resolver}" --select "${config_path}" "${BIJUX_STD_CAPABILITIES:-}"
+  if [[ "${BIJUX_STD_CAPABILITIES+x}" == x ]]; then
+    "${directory_resolver}" --select "${config_path}" "${BIJUX_STD_CAPABILITIES}"
+  else
+    "${directory_resolver}" --all "${config_path}"
+  fi
 }
 
 resolve_local_rel() {
@@ -62,6 +67,16 @@ preserve_unselected="${BIJUX_STD_UPDATE_PRESERVE_UNSELECTED:-0}"
 [[ "${preserve_unselected}" == 0 || "${preserve_unselected}" == 1 ]] || { echo "ERROR: preserve-unselected must be 0 or 1" >&2; exit 1; }
 all_directories="$(read_directories)"
 selected_directories="$(read_selected_directories)"
+
+case "${std_git_url}" in
+  https://gitlab.com/*|git@gitlab.com:*|ssh://git@gitlab.com/*|ssh://git@gitlab.com:22/*)
+    [[ "${update_channel}" == 'branch' ]] || {
+      echo 'ERROR: historical GitLab replay requires the branch update channel with an exact commit SHA; tag selection is unavailable' >&2; exit 1;
+    }
+    [[ "${BIJUX_STD_HISTORICAL_GITLAB_SOURCE:-0}" == '1' && "${std_ref}" =~ ^[a-f0-9]{40}$ ]] || {
+      echo 'ERROR: GitLab source is historical replay only; require BIJUX_STD_HISTORICAL_GITLAB_SOURCE=1 and an exact BIJUX_STD_REF' >&2; exit 1;
+    } ;;
+esac
 
 resolve_ref() {
   if [[ "${update_channel}" == "tag" ]]; then
@@ -211,7 +226,7 @@ if [[ "${BIJUX_STD_ALLOW_LOCAL_SOURCE:-0}" != "1" ]]; then
     https://gitlab.com/bijux-oss/bijux-std|https://gitlab.com/bijux-oss/bijux-std.git) ;;
     git@gitlab.com:bijux-oss/bijux-std|git@gitlab.com:bijux-oss/bijux-std.git) ;;
     ssh://git@gitlab.com/bijux-oss/bijux-std.git|ssh://git@gitlab.com:22/bijux-oss/bijux-std.git) ;;
-    *) echo "ERROR: source verification requires canonical bijux-std GitHub source or explicitly selected GitLab source; local verification must be explicit" >&2; exit 1 ;;
+    *) echo "ERROR: source verification requires canonical bijux-std GitHub source or explicitly selected historical GitLab replay; local verification must be explicit" >&2; exit 1 ;;
   esac
 fi
 expected_sha=""
@@ -236,6 +251,27 @@ fi
 fetched_sha="$(git -C "${tmp_dir}/bijux-std" rev-parse HEAD)"
 [[ "${fetched_sha}" == "${expected_sha}" ]] || { echo "ERROR: requested and fetched standard SHA differ" >&2; exit 1; }
 BIJUX_STD_GIT_URL="${std_git_url}" bash "${script_dir}/scripts/verify-accepted-source.sh" "${tmp_dir}/bijux-std" "${fetched_sha}"
+
+# Select the accepted source's capability closure, including newly introduced
+# common dependencies. Retain the old inventory for local user-work guards.
+remote_config="${tmp_dir}/bijux-std/shared/bijux-checks/bijux-std-checks.yml"
+[[ -f "${remote_config}" && ! -L "${remote_config}" ]] || { echo "ERROR: accepted source capability inventory is unavailable" >&2; exit 1; }
+remote_all_directories="$("${directory_resolver}" --all "${remote_config}")"
+python3 - "${remote_all_directories}" <<'PY_INVENTORY'
+import re,sys
+rows=sys.argv[1].splitlines()
+if not rows or len(set(rows))!=len(rows) or any(not re.fullmatch(r'shared/bijux-[a-z]+(?:-[a-z]+)*',row) for row in rows):
+    raise SystemExit('ERROR: accepted source requires a finite canonical capability inventory')
+PY_INVENTORY
+if [[ "${BIJUX_STD_CAPABILITIES+x}" == x ]]; then
+  selected_directories="$("${directory_resolver}" --select "${remote_config}" "${BIJUX_STD_CAPABILITIES}")"
+else
+  selected_directories="${remote_all_directories}"
+fi
+while IFS= read -r selected_directory; do
+  grep -Fxq "${selected_directory}" <<<"${remote_all_directories}" || { echo "ERROR: accepted capability references an unowned directory" >&2; exit 1; }
+done <<<"${selected_directories}"
+all_directories="$(printf '%s\n%s\n' "${all_directories}" "${remote_all_directories}" | awk 'NF && !seen[$0]++')"
 
 while IFS= read -r remote_dir_rel; do
   src="${tmp_dir}/bijux-std/${remote_dir_rel}"
@@ -262,10 +298,12 @@ fi
 
 for remote_dir_rel in "${update_dirs[@]}"; do
   src="${tmp_dir}/bijux-std/${remote_dir_rel}"
+  "${script_dir}/scripts/directory-tree-sha256.sh" --structure "${src}" >/dev/null
   local_dir_rel="$(resolve_local_rel "${remote_dir_rel}")"
   stage="${staging_dir}/${local_dir_rel}"
   mkdir -p "$(dirname "${stage}")"
   cp -R "${src}" "${stage}"
+  [[ "$("${script_dir}/scripts/directory-tree-sha256.sh" --structure "${src}")" == "$("${script_dir}/scripts/directory-tree-sha256.sh" --structure "${stage}")" ]] || { echo "ERROR: staged source structure differs from pinned input" >&2; exit 1; }
 done
 
 BIJUX_STD_GIT_URL="${std_git_url}" bash "${script_dir}/scripts/verify-accepted-source.sh" "${tmp_dir}/bijux-std" "${fetched_sha}"
@@ -273,8 +311,11 @@ BIJUX_STD_GIT_URL="${std_git_url}" bash "${script_dir}/scripts/verify-accepted-s
 # Both installed and legacy managed trees may contain user work.
 assert_managed_pristine() {
   local managed_rel="$1"
-  if git -C "${repo_root}" rev-parse --verify HEAD >/dev/null 2>&1 && [[ -n "$(git -C "${repo_root}" ls-files --others --exclude-standard -- "${managed_rel}")" ]]; then
-    echo "ERROR: preserve untracked managed input before refresh: ${managed_rel}" >&2; exit 1
+  if [[ -d "${repo_root}/${managed_rel}" || -L "${repo_root}/${managed_rel}" ]]; then
+    "${script_dir}/scripts/directory-tree-sha256.sh" --structure "${repo_root}/${managed_rel}" >/dev/null
+  fi
+  if git -C "${repo_root}" rev-parse --verify HEAD >/dev/null 2>&1 && [[ -n "$(git -C "${repo_root}" ls-files --others -- "${managed_rel}")" ]]; then
+    echo "ERROR: preserve untracked managed input before refresh; only tracked inputs may be replaced: ${managed_rel}" >&2; exit 1
   fi
   if ! git -C "${repo_root}" diff --quiet -- "${managed_rel}" || ! git -C "${repo_root}" diff --cached --quiet -- "${managed_rel}"; then
     echo "ERROR: preserve local managed changes before refresh: ${managed_rel}" >&2; exit 1
@@ -345,6 +386,7 @@ PY_COMPONENT
     expected="$(awk -v rel="${remote_dir_rel}" '$2 == rel {print $1}' "${prior}/${manifest_rel}")"
     actual="$(directory_tree_sha256 "${repo_root}/${local_dir_rel}")"
     [[ "${expected}" =~ ^[a-f0-9]{64}$ && "${row}" == "${expected}" && "${actual}" == "${expected}" ]] || { echo "ERROR: retained component differs from its accepted source: ${remote_dir_rel}" >&2; exit 1; }
+    [[ "$("${script_dir}/scripts/directory-tree-sha256.sh" --structure "${repo_root}/${local_dir_rel}")" == "$("${script_dir}/scripts/directory-tree-sha256.sh" --structure "${prior}/${remote_dir_rel}")" ]] || { echo "ERROR: retained component structure differs from its accepted source: ${remote_dir_rel}" >&2; exit 1; }
     if [[ "${remote_dir_rel}" != "shared/bijux-docs" ]]; then
       newer="$(awk -v rel="${remote_dir_rel}" '$2 == rel {print $1}' "${tmp_dir}/bijux-std/${manifest_rel}")"
       [[ "${newer}" == "${expected}" ]] || { echo "ERROR: retained runtime component differs from new source; select its capability: ${remote_dir_rel}" >&2; exit 1; }
@@ -367,6 +409,7 @@ if sys.argv[2] in {
     "ssh://git@gitlab.com/bijux-oss/bijux-std.git", "ssh://git@gitlab.com:22/bijux-oss/bijux-std.git",
 }:
     # Project identity names the configured canonical origin; acceptance is separate.
+    record["historical_replay"] = True
     record["source_project"] = dict(host="gitlab.com", path="bijux-oss/bijux-std", id=88948041,
                                     identity_basis="configured-canonical-origin")
 Path(sys.argv[1]).write_text(json.dumps(record,indent=2)+'\n')
