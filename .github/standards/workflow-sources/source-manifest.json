@@ -55,11 +55,6 @@
       "role": "captured-consumer-state-not-current-authority",
       "runtime_sha": "214f8c6e8881a97a258e57c450badb74a5fb7b5c"
     },
-    "bijux-ro-crate-node": {
-      "capture": null,
-      "role": "captured-consumer-state-not-current-authority",
-      "runtime_sha": null
-    },
     "bijux-std": {
       "capture": null,
       "role": "captured-consumer-state-not-current-authority",
@@ -551,17 +546,17 @@
     ".github/automation-identity.md": "e2383f4f7108fbd4d5e0ea173e54c30b3ffe385c238a5d6f206f179735100a96",
     ".github/required-status-checks.md": "f6b5df97bcbe5d66d080c2ed4c11ec47a0df5e75dc47f21b6696731a9070a4f9",
     ".github/rulesets/main-branch-protection.json": "55ca5fd295efb8a8ae8a3c268e20224ec3137766b735fa7624f9ad3908cda53f",
-    ".github/scripts/build_repo_manifest.py": "130c85a3b5048b3a0c082eda24b7b8e75f038b328a57b6b9d0952efc35973d18",
+    ".github/scripts/build_repo_manifest.py": "062d637ef8158a2515b24935bd91cc8fa3b989a5cfb1757a67196b6895978c52",
     ".github/scripts/check_pinned_actions.py": "170321a2e8d7fc80b5dd0424f5752c53f62164ecb33e74a47f37eea680d066f9",
     ".github/scripts/check_protected_github_changes.py": "b21258b70b494cea02a045802884b25e4b688cd243412bc2a4bb4cbc2ea873b5",
     ".github/scripts/check_workflow_prerequisites.py": "14a20c0c2b1a81886cdf9b9b92d0495da9614eff4efcd82206184eaa190b4bb9",
     ".github/scripts/check_workflow_projection.py": "3277b5b2c8a7c8978bac06801586ef34320ae322c3f175959ac7da7bcaedf748",
     ".github/scripts/render_repo_configs.py": "babc14506a71d2e0c73ce4b8feb394e4c9262e1306547f0346ee4b624e0607ad",
     ".github/scripts/scientific_change_receipt.py": "c61f524fe21530439dc2881311dcf43a595be532a99ae7c6e9d890ea217d3907",
-    ".github/scripts/sync_github_standards.py": "36c87c0af41736d4e06cf5deebca9044254066c5676a6d3b4d48077c7fb80609",
+    ".github/scripts/sync_github_standards.py": "3dba5bb564a1568b862e0e69f5d6c29aa60f9baa45320806de494b1579dfe834",
     ".github/scripts/wait_for_ci.py": "4a3ceba414d025bc5cdf7858c007c2a7b9e07173edc3aac32d82d74eb777fae9",
     ".github/scripts/workflow_execution/__init__.py": "6db9602704a4292c5f92caf054b9f0736bad4639f8fb4d5b326212d0138ce004",
-    ".github/scripts/workflow_execution/canonical_sources.py": "05b7df1d1f6aa59a6797d89d36ae06f366d8aeb44a1db6d14d6193c25e52cf0a",
+    ".github/scripts/workflow_execution/canonical_sources.py": "cbab4cd726334cf13ee5e8c9db70b9a1d6ac5dc0772da4b33d473f2047b8afaa",
     ".github/scripts/workflow_execution/dependency_prs.py": "fed3f0dd044fe47e32603569f4d1d7435b388efd9478446846e65dab0cd62d1d",
     ".github/scripts/workflow_execution/docs_routing.py": "079215c07133737bf18b68549054d38aa1c786fc961192a4c4861967a945799d",
     ".github/scripts/workflow_execution/events.py": "7dca84056f081a4279d41a2ce1e1419d9db6bf5fc8e8f79a9cdfcde15d0ec968",
@@ -577,8 +572,8 @@
     ".github/scripts/workflow_execution/synchronization.py": "98976c86930b99db2903a7b0f57453be47cac98bc74fe64efd95df9489a44223",
     ".github/scripts/workflow_execution/verification.py": "58e90aae0ab1f0b5bbba9bcdcc2ad634390d3804b3a43492b79af21e66b53667",
     ".github/scripts/workflow_execution/yaml_io.py": "0ce0b2dcda55b4a1764b2e73dba510d44ff3af40961b142f91e91fed9fde68aa",
-    ".github/standards/node-workspaces.json": "da7999bef94d98407795af7ff711b3de8b17b0a6403562558912c08f05255617",
-    ".github/standards/repo-config.manifest.json": "3bdc70c2d4e66769f615bc6f23c5fae99c3aba7f2e3ea963d4f910ba862aa756",
+    ".github/standards/node-workspaces.json": "8bf4de12e7da856670e6655138d5c5b9c0131e770e1ce09b1114868f57ff04d6",
+    ".github/standards/repo-config.manifest.json": "6ff23077465bb67c8e4faad4c7a65159d7bc595710326fd1ac28e440eb953ff9",
     ".github/standards/repository-profiles.json": "b5ee414d79d2d6dade658f2d21d67646354c87100444c1bbf2e7fc08ced6efdf",
     ".github/standards/workflow-inventory.json": "18aa9360ff9e09d9af35ad9459ee4ee66ce3256fbbcb4df9631263db49c07b94",
     ".github/standards/workflow-sources/accepted-producer-signing.yml": "40d009443adb7cee75c3054ef31d8d2c6c88a6bcbb84db18ec7c6ae787938fd2",
@@ -687,7 +682,6 @@
       "bijux-phylogenetics",
       "bijux-pollenomics",
       "bijux-proteomics",
-      "bijux-ro-crate-node",
       "bijux-std",
       "bijux.github.io"
     ],
@@ -703,14 +697,12 @@
       "bijux-phylogenetics",
       "bijux-pollenomics",
       "bijux-proteomics",
-      "bijux-ro-crate-node",
       "bijux-std",
       "bijux.github.io"
     ],
     "intentional_exclusions": {
       "documentation": {
-        "bijux-ontology": "product-owned CI without documentation publication",
-        "bijux-ro-crate-node": "Node package profile without documentation publication"
+        "bijux-ontology": "product-owned CI without documentation publication"
       },
       "synchronization": {
         "bijux-std": "canonical source is never a consumer target"
@@ -728,7 +720,6 @@
       "bijux-phylogenetics",
       "bijux-pollenomics",
       "bijux-proteomics",
-      "bijux-ro-crate-node",
       "bijux.github.io"
     ]
   },

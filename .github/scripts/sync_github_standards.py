@@ -64,7 +64,6 @@ DEFAULT_REPOS = [
     "bijux-phylogenetics",
     "bijux-pollenomics",
     "bijux-proteomics",
-    "bijux-ro-crate-node",
     "bijux-gnss",
     "bijux.github.io",
 ]
