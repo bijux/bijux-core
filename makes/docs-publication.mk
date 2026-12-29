@@ -7,11 +7,11 @@ DOCS_PUBLICATION_BUILDER := $(DOCS_PUBLICATION_SHARED)/tooling/security/publicat
 
 .PHONY: gh-docs-install gh-docs-build gh-docs-verify
 
-gh-docs-install: ## Install the frozen documentation publication renderer
+gh-docs-install: bijux-ui-source ## Install the frozen documentation publication renderer
 	@test -n "$${BIJUX_UI_ROOT:-}" || { echo "Accepted UI checkout required" >&2; exit 1; }
 	@python3 "$(DOCS_PUBLICATION_SHARED)/tooling/security/install_publication_renderer.py" --recipe history --python python3
 
-gh-docs-build: ## Build and qualify the selected production documentation artifact
+gh-docs-build: bijux-ui-source ## Build and qualify the selected production documentation artifact
 	@set -euo pipefail; \
 	  test "$${DOCS_BUILD_SITE_URL:-$(DOCS_PUBLICATION_SITE_URL)}" = "$(DOCS_PUBLICATION_SITE_URL)" || { echo "Exact production documentation URL required" >&2; exit 1; }; \
 	  test "$${DOCS_SITE_DIR:-$(DOCS_PUBLICATION_SITE_DIR)}" = "$(DOCS_PUBLICATION_SITE_DIR)" || { echo "Exact production documentation artifact required" >&2; exit 1; }; \
@@ -27,7 +27,7 @@ gh-docs-build: ## Build and qualify the selected production documentation artifa
 	  SITE_URL="$(DOCS_PUBLICATION_SITE_URL)" "$(DOCS_PUBLICATION_PYTHON)" "$(DOCS_PUBLICATION_BUILDER)" admit \
 	    --site-dir "$(DOCS_PUBLICATION_SITE_DIR)" --site-url "$(DOCS_PUBLICATION_SITE_URL)"
 
-gh-docs-verify: ## Recheck the qualified artifact and source receipts without rebuilding
+gh-docs-verify: bijux-ui-source ## Recheck the qualified artifact and source receipts without rebuilding
 	@set -euo pipefail; \
 	  test "$${DOCS_BUILD_SITE_URL:-$(DOCS_PUBLICATION_SITE_URL)}" = "$(DOCS_PUBLICATION_SITE_URL)" || { echo "Exact production documentation URL required" >&2; exit 1; }; \
 	  test "$${DOCS_SITE_DIR:-$(DOCS_PUBLICATION_SITE_DIR)}" = "$(DOCS_PUBLICATION_SITE_DIR)" || { echo "Exact production documentation artifact required" >&2; exit 1; }; \
