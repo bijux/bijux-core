@@ -1,5 +1,11 @@
 # Changelog
 
+### [#252](https://github.com/bijux/bijux-core/pull/252) — publish through the UI-owned workflow
+
+- Select the accepted UI source for documentation publication and source capture.
+- Refresh the generated workflow and shared components from accepted Std `595d0b2af6ababe0d76e8f5ac73834dfc5921224`.
+- Hosted reusable-workflow execution and deployment remain unverified.
+
 ### [#251](https://github.com/bijux/bijux-core/pull/251) — restore current-head review checks
 
 - Adopt accepted Std `29f34aa70f2c8500127cd5b3e27f457f651e0530` for review and reporting.

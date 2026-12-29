@@ -30,7 +30,7 @@ byte identity, not human approval, accepted-main membership or release signature
 Review the exact source before executing its bootstrap or Make commands.
 
 The broad capability inventory comes from the pinned source's existing
-`bijux-std-checks.yml`: `common`, `rust`, `python`, `node`, `docs` and `gitlab`.
+`bijux-std-checks.yml`: `common`, `rust`, `python`, `node` and `gitlab`. Documentation rendering belongs to [bijux-ui](https://github.com/bijux/bijux-ui).
 `common` is required and includes the existing CI, Make, checks and GitHub source
 libraries. Files are copied below `.bijux/shared/`; GitHub sources there create no
 provider-discovered workflows, publication entrypoints or permissions. Independent
@@ -318,7 +318,7 @@ Unknown components, unavailable versions, invalid dependencies and conflicting
 ownership refuse before managed files change. All component versions currently
 share the declaration's one exact source revision; independent component source
 pins and compatibility ranges are unsupported. Existing standard pins must agree;
-selecting documentation also requires agreement with any independent docs pin.
+historical documentation pins are not rewritten by standards updates.
 No pin is rewritten automatically.
 
 The [source-owned catalogue](../components.json) defines these version-1 contracts:
@@ -332,7 +332,6 @@ The [source-owned catalogue](../components.json) defines these version-1 contrac
 | `ci` | none | `bijux-ci` |
 | `checks` | none | `bijux-checks` |
 | `github` | `ci@1` | `bijux-gh` |
-| `docs` | none | `bijux-docs` |
 | `gitlab` | `ci@1` | `bijux-gitlab` |
 
 Ownership is package-level under `.bijux/shared/`, plus the exact managed receipt
