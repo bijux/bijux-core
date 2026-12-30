@@ -2010,10 +2010,10 @@ fn external_adapter_binary_change_forces_cache_miss_and_rerun() {
     };
 
     let write_adapter = |payload: &str| {
-        fs::write(
-            &adapter_path,
-            format!(
-                r#"#!/bin/sh
+        let mut replacement = tempfile::NamedTempFile::new_in(&adapter_dir).expect("adapter file");
+        write!(
+            replacement,
+            r#"#!/bin/sh
 if [ "$1" = "info" ]; then
   echo '{{"protocol_version":"bijux-dag-adapter/v1","adapter_id":"fake","adapter_version":"0.1","required_effects":{{"filesystem":true,"env":false,"network":false,"clock":false}},"supported_kinds":["fake"],"output_schema":"v0.1"}}'
   exit 0
@@ -2033,16 +2033,16 @@ if [ "$1" = "execute" ]; then
 fi
 exit 1
 "#
-            ),
         )
         .expect("write adapter");
         #[cfg(unix)]
         {
             use std::os::unix::fs::PermissionsExt;
-            let mut perms = fs::metadata(&adapter_path).expect("meta").permissions();
+            let mut perms = fs::metadata(replacement.path()).expect("meta").permissions();
             perms.set_mode(0o755);
-            fs::set_permissions(&adapter_path, perms).expect("chmod");
+            fs::set_permissions(replacement.path(), perms).expect("chmod");
         }
+        replacement.persist(&adapter_path).expect("replace adapter");
     };
 
     std::env::set_var("BIJUX_DAG_ADAPTERS_DIR", &adapter_dir);

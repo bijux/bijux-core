@@ -1,5 +1,10 @@
 # Changelog
 
+### [#253](https://github.com/bijux/bijux-core/pull/253) — replace the adapter test executable atomically
+
+- Replace the adapter fixture through a same-directory rename so Linux can retain the previous executable while the test runs.
+- Preserve the assertions for changed output and separate cache entries.
+
 ### [#252](https://github.com/bijux/bijux-core/pull/252) — publish through the UI-owned workflow
 
 - Select the accepted UI source for documentation publication and source capture.
