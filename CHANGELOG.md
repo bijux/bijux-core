@@ -1,5 +1,10 @@
 # Changelog
 
+### [#254](https://github.com/bijux/bijux-core/pull/254) — preserve UI documentation source evidence
+
+- Adopt accepted Std `70f16580b364b802bd08028f28ae8cbc172b0ec6` so documentation verification retains the exact fetched UI source.
+- Preserve the existing UI publication caller and documentation source pin.
+
 ### [#253](https://github.com/bijux/bijux-core/pull/253) — replace the adapter test executable atomically
 
 - Replace the adapter fixture through a same-directory rename so Linux can retain the previous executable while the test runs.
