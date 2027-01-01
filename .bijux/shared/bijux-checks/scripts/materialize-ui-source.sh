@@ -38,9 +38,9 @@ case "$(git -C "${ui_root}" remote get-url origin)" in
 esac
 [[ -z "$(git -C "${ui_root}" status --porcelain --untracked-files=all)" ]] || { echo 'ERROR: UI checkout contains modified or untracked inputs' >&2; exit 1; }
 if [[ "$(git -C "${ui_root}" rev-parse --is-shallow-repository)" == true ]]; then
-  git -C "${ui_root}" fetch --quiet --unshallow origin +refs/heads/main:refs/remotes/origin/main
+  git -C "${ui_root}" fetch --quiet --no-write-fetch-head --unshallow origin +refs/heads/main:refs/remotes/origin/main
 else
-  git -C "${ui_root}" fetch --quiet origin +refs/heads/main:refs/remotes/origin/main
+  git -C "${ui_root}" fetch --quiet --no-write-fetch-head origin +refs/heads/main:refs/remotes/origin/main
 fi
 git -C "${ui_root}" merge-base --is-ancestor "${ui_sha}" refs/remotes/origin/main || { echo 'ERROR: UI pin must be in accepted main history' >&2; exit 1; }
 [[ "$(cat "${pin}")" == "${ui_sha}" ]] || { echo 'ERROR: UI pin changed during materialization' >&2; exit 1; }

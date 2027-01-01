@@ -2,7 +2,7 @@
 e18d195f9d305fb0338bab0eb604853b30a58a88b7373777328917e95d154fe9  .bijux/shared/bijux-gh/scripts/archive_release/oras.lock.json
 1b4b44c3ca0a58f774df454d99e7167ed903f37a8ce991fde379d8286c386df5  .bijux/shared/bijux-gh/scripts/archive_release/payload.py
 6f78fc8d87bdd0905a6ba4b7f94ea7363f8a09063869589bb686e0c0cc132a7a  .bijux/shared/bijux-gh/scripts/archive_release/tool.py
-fc9b6efca54a807a709ad5367531e99c795d859da2c47e244138d2053542bb68  .bijux/shared/bijux-gh/scripts/npm_release.py
+2f557daeb3cc4d9b4e83ea59dc39d1872c2e1b8cd7fedb021857cfe234931c96  .bijux/shared/bijux-gh/scripts/npm_release.py
 b7ef801687b9960529801f4e04a15625512c24118db60c0001bc3811561844af  .bijux/shared/bijux-gh/scripts/publication_admission.py
 0a70c2b53298218538de363fb6c2bfd05358a4a35aad0ed29eeaed8cc5eaf2c7  .bijux/shared/bijux-gh/workflows/codecov.yml
 ebfc36060434fe4d7851212f4f33ede61e8587205605a3c00477781174a22ee9  .bijux/shared/bijux-gh/workflows/dependency-notice.yml
