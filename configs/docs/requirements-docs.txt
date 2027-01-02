@@ -2,4 +2,4 @@ mkdocs>=1.6.1,<2
 mkdocs-material>=9.8.3,<10
 mkdocs-autorefs>=1.4.5,<2
 mkdocs-git-revision-date-localized-plugin>=1.8.0,<2
-pymdown-extensions>=14.0.1,<15
+pymdown-extensions>=14.1,<15
